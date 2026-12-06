@@ -22,23 +22,4 @@
         </div>
         <button class="btn" type="submit">Sign in</button>
     </form>
-    <h2 style="margin-top:22px;font-size:16px;">Demo accounts</h2>
-    <p class="note">Password for every seeded account is 12345.</p>
-    @if (Model.LoadError != null)
-    {
-        <p class="note">@Model.LoadError</p>
-    }
-    <div class="demo-list">
-        @foreach (var user in Model.DemoUsers)
-        {
-            <form method="post">
-                <input type="hidden" name="Email" value="@user.Email" />
-                <input type="hidden" name="Password" value="12345" />
-                <button class="icon-btn" type="submit">
-                    <strong>@user.Name</strong> · @Ui.RoleLabel(user.Role)
-                    <span class="note">@user.Email</span>
-                </button>
-            </form>
-        }
-    </div>
 </section>

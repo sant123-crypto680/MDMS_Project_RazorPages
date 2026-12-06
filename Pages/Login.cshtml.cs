@@ -21,17 +21,14 @@ public class LoginModel : PageModel
     public string Password { get; set; } = string.Empty;
 
     public string? Error { get; set; }
-    public string? LoadError { get; set; }
-    public List<UserVm> DemoUsers { get; set; } = new();
 
-    public async Task<IActionResult> OnGetAsync()
+    public IActionResult OnGet()
     {
         if (!string.IsNullOrEmpty(HttpContext.Session.GetString(SessionKeys.AccessToken)))
         {
             return RedirectToPage("/Index");
         }
 
-        await LoadDemoAsync();
         return Page();
     }
 
@@ -41,23 +38,9 @@ public class LoginModel : PageModel
         if (!result.Ok || result.Data?.User == null)
         {
             Error = result.Error ?? "Sign in failed.";
-            await LoadDemoAsync();
             return Page();
         }
 
         return RedirectToPage("/Index");
-    }
-
-    private async Task LoadDemoAsync()
-    {
-        var demo = await _api.GetPublicAsync<List<UserVm>>("api/Users/demo-users");
-        if (demo.Ok && demo.Data != null)
-        {
-            DemoUsers = demo.Data;
-        }
-        else
-        {
-            LoadError = "Demo accounts could not be loaded. Start the backend on http://localhost:5178 and refresh this page.";
-        }
     }
 }
