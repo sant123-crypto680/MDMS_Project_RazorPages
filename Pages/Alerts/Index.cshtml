@@ -1,0 +1,57 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Alerts.IndexModel
+<div class="page-head">
+    <div>
+        <h1>Alerts</h1>
+        <p>Stored alerts. New alerts are not generated from live readings in this release.</p>
+    </div>
+</div>
+<form class="filters" method="get">
+    <select name="severity">
+        <option value="">All severities</option>
+        @foreach (var item in new[] { "Critical", "Warning", "Info" })
+        {
+            <option value="@item" selected="@(Model.Severity == item)">@item</option>
+        }
+    </select>
+    <select name="state">
+        <option value="">All statuses</option>
+        @foreach (var item in new[] { "Pending", "Acknowledged", "Resolved" })
+        {
+            <option value="@item" selected="@(Model.State == item)">@item</option>
+        }
+    </select>
+    <button class="btn" type="submit">Filter</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (Model.Alerts.Count == 0)
+    {
+        <p class="empty">No alerts match this filter.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>When</th><th>Zone</th><th>Meter</th><th>Type</th><th>Severity</th><th>Status</th><th>Message</th></tr></thead>
+                <tbody>
+                @foreach (var alert in Model.Alerts)
+                {
+                    <tr>
+                        <td>@alert.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@(alert.ZoneName ?? alert.ZoneId)</td>
+                        <td>@alert.MeterId</td>
+                        <td>@alert.Type</td>
+                        <td><span class="@Ui.Badge(alert.Severity)">@alert.Severity</span></td>
+                        <td><span class="@Ui.Badge(alert.Status)">@alert.Status</span></td>
+                        <td>@alert.Message</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

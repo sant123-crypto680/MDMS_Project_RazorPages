@@ -1,0 +1,52 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Zone.DashboardModel
+<div class="page-head">
+    <div>
+        <h1>@(Model.Data?.ZoneName ?? "Zone") dashboard</h1>
+        <p>Admin @(Model.Data?.AdminName ?? Model.DisplayName)</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn" asp-page="/Zone/Meters/Edit">Add meter</a>
+        <a class="icon-btn" asp-page="/Reports/Index">Reports</a>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+else if (Model.Data != null)
+{
+    var data = Model.Data;
+    <div class="grid stats">
+        <article class="card"><p class="stat-label">Active meters</p><p class="stat-value">@data.MeterHealth.ActiveMeters</p><p class="stat-hint">@data.MeterHealth.TotalMeters total · @data.MeterHealth.HealthPercentage.ToString("N1")% healthy</p></article>
+        <article class="card"><p class="stat-label">Customers</p><p class="stat-value">@data.TotalCustomers</p><p class="stat-hint">Avg @data.AverageConsumptionPerCustomerKwh.ToString("N1") kWh</p></article>
+        <article class="card"><p class="stat-label">Consumption</p><p class="stat-value">@data.TotalPowerConsumptionKwh.ToString("N0")</p><p class="stat-hint">kWh billed in this zone</p></article>
+        <article class="card"><p class="stat-label">Pending alerts</p><p class="stat-value">@data.AlertsSummary.CriticalAlertsCount</p><p class="stat-hint">@data.AlertsSummary.TotalAlerts total alerts</p></article>
+    </div>
+    <div class="grid cards-2" style="margin-top:14px">
+        <section class="card">
+            <h2>Collected vs billed</h2>
+            <p>Billed @Ui.Inr(data.Financials.TotalBilledRevenue)</p>
+            <p>Collected @Ui.Inr(data.Financials.TotalCollectedRevenue)</p>
+            <p>Pending @data.Financials.PendingBillsCount bills · @Ui.Inr(data.Financials.PendingBillsAmount)</p>
+            @if (!string.IsNullOrEmpty(Model.ChartJson))
+            {
+                <canvas data-chart="@Model.ChartJson"></canvas>
+            }
+        </section>
+        <section class="card">
+            <h2>Recent alerts</h2>
+            @if (data.AlertsSummary.RecentAlerts.Count == 0)
+            {
+                <p class="empty">No recent alerts.</p>
+            }
+            else
+            {
+                @foreach (var alert in data.AlertsSummary.RecentAlerts.Take(6))
+                {
+                    <p><span class="@Ui.Badge(alert.Severity)">@alert.Severity</span> @alert.Message</p>
+                }
+            }
+        </section>
+    </div>
+}

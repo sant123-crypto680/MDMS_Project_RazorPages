@@ -1,0 +1,71 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Enterprise.Users.IndexModel
+<div class="page-head">
+    <div>
+        <h1>Users &amp; roles</h1>
+        <p>Enterprise manages administrators. Customers are created by a zone admin.</p>
+    </div>
+    <a class="btn" asp-page="Edit">Add zone admin</a>
+</div>
+<form class="filters" method="get">
+    <input name="q" value="@Model.Query" placeholder="Name or email" />
+    <select name="role">
+        <option value="">All roles</option>
+        <option value="enterprise" selected="@(Model.RoleFilter == "enterprise")">Enterprise</option>
+        <option value="zone_admin" selected="@(Model.RoleFilter == "zone_admin")">Zone admin</option>
+        <option value="end_user" selected="@(Model.RoleFilter == "end_user")">Customer</option>
+    </select>
+    <select name="zoneId">
+        <option value="">All zones</option>
+        @foreach (var zone in Model.Zones)
+        {
+            <option value="@zone.Id" selected="@(Model.ZoneFilter == zone.Id)">@zone.Name</option>
+        }
+    </select>
+    <select name="state">
+        <option value="">All statuses</option>
+        <option value="Active" selected="@(Model.State == "Active")">Active</option>
+        <option value="Deactivated" selected="@(Model.State == "Deactivated")">Deactivated</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+</form>
+@if (!string.IsNullOrEmpty(Model.ChartJson))
+{
+    <section class="card" style="margin-bottom:14px">
+        <h2>Active and deactivated</h2>
+        <canvas data-chart="@Model.ChartJson" style="max-height:260px"></canvas>
+    </section>
+}
+@if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
+<section class="card">
+    @if (Model.Users.Count == 0)
+    {
+        <p class="empty">No users match this search.</p>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Bulk" data-confirm="Deactivate the selected accounts?">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th></th><th>Name</th><th>Email</th><th>Role</th><th>Zone</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td>@if (user.Id != Model.CurrentUserId) { <input type="checkbox" name="ids" value="@user.Id" /> }</td>
+                            <td>@user.Name</td>
+                            <td>@user.Email</td>
+                            <td>@Ui.RoleLabel(user.Role)</td>
+                            <td>@user.ZoneName</td>
+                            <td><span class="@Ui.Badge(user.Status)">@user.Status</span></td>
+                            <td><a asp-page="Edit" asp-route-id="@user.Id">Edit</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-danger" type="submit" style="margin-top:12px">Deactivate selected</button>
+        </form>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</section>

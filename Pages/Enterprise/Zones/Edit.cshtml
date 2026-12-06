@@ -1,0 +1,45 @@
+@page "{id?}"
+@model MDMS_Project_RazorPages.Pages.Enterprise.Zones.EditModel
+<div class="page-head">
+    <div><h1>@(Model.IsNew ? "Add zone" : "Zone " + Model.Name)</h1></div>
+</div>
+@if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
+<section class="card">
+    <form method="post">
+        <div class="form-grid">
+            <div class="field"><label asp-for="Id">Zone ID</label>@if (Model.IsNew) { <input asp-for="Id" required /> } else { <input asp-for="Id" readonly /> }</div>
+            <div class="field"><label asp-for="Name">Name</label><input asp-for="Name" required /></div>
+            <div class="field"><label asp-for="Location">Location</label><input asp-for="Location" /></div>
+            <div class="field"><label asp-for="Pincode">Pincode</label><input asp-for="Pincode" /></div>
+            <div class="field"><label asp-for="AdminId">Admin user ID</label><input asp-for="AdminId" placeholder="USR-002" /></div>
+            <div class="field"><label asp-for="AdminName">Admin name</label><input asp-for="AdminName" /></div>
+            <div class="field"><label asp-for="Latitude">Latitude</label><input asp-for="Latitude" /></div>
+            <div class="field"><label asp-for="Longitude">Longitude</label><input asp-for="Longitude" /></div>
+            <div class="field"><label asp-for="Description">Description</label><input asp-for="Description" /></div>
+            <div class="field"><label asp-for="Status">Status</label><select asp-for="Status"><option>Active</option><option>Deactivated</option></select></div>
+        </div>
+        <button class="btn" type="submit">Save zone</button>
+        <a class="btn-ghost" asp-page="Index">Cancel</a>
+    </form>
+</section>
+@if (!Model.IsNew)
+{
+    <div class="grid cards-2" style="margin-top:14px">
+        <section class="card">
+            <h2>Meters</h2>
+            @if (Model.Meters.Count == 0) { <p class="empty">No meters.</p> }
+            else
+            {
+                <ul>@foreach (var meter in Model.Meters.Take(12)) { <li>@meter.Id · @(meter.OwnerName ?? meter.OwnerId) · @meter.Status</li> }</ul>
+            }
+        </section>
+        <section class="card">
+            <h2>Customers</h2>
+            @if (Model.Customers.Count == 0) { <p class="empty">No customers.</p> }
+            else
+            {
+                <ul>@foreach (var user in Model.Customers.Take(12)) { <li>@user.Name · @user.Email · @user.Status</li> }</ul>
+            }
+        </section>
+    </div>
+}

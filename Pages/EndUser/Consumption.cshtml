@@ -1,0 +1,72 @@
+@page
+@model MDMS_Project_RazorPages.Pages.EndUser.ConsumptionModel
+<div class="page-head">
+    <div>
+        <h1>Consumption</h1>
+        <p>Compare the current period with the previous one.</p>
+    </div>
+</div>
+<form class="filters" method="get">
+    <select name="range">
+        @foreach (var item in new[] { "day", "week", "month", "year" })
+        {
+            <option value="@item" selected="@(Model.Range == item)">@item</option>
+        }
+    </select>
+    <select name="meterId">
+        @foreach (var meter in Model.Meters)
+        {
+            <option value="@meter.Id" selected="@(Model.MeterId == meter.Id)">@meter.Id</option>
+        }
+    </select>
+    <button class="btn" type="submit">Apply</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (Model.Series == null)
+    {
+        <p class="empty">No @Model.Range series is stored for this account.</p>
+    }
+    else
+    {
+        <div class="grid stats">
+            <article><p class="stat-label">Total</p><p class="stat-value">@Model.Series.TotalConsumption.ToString("N1")</p></article>
+            <article><p class="stat-label">Average</p><p class="stat-value">@Model.Series.AverageConsumption.ToString("N1")</p></article>
+            <article><p class="stat-label">Peak</p><p class="stat-value">@Model.Series.MaxUsage.ToString("N1")</p></article>
+            <article><p class="stat-label">Low</p><p class="stat-value">@Model.Series.MinUsage.ToString("N1")</p></article>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.ChartJson))
+        {
+            <canvas data-chart="@Model.ChartJson"></canvas>
+        }
+    }
+</section>
+<section class="card" style="margin-top:14px">
+    <h2>Recent readings @(string.IsNullOrEmpty(Model.MeterId) ? "" : "· " + Model.MeterId)</h2>
+    @if (Model.Readings.Count == 0)
+    {
+        <p class="empty">No readings for this meter.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>When</th><th>Reading</th><th>Consumption</th><th>Note</th></tr></thead>
+                <tbody>
+                @foreach (var row in Model.Readings)
+                {
+                    <tr>
+                        <td>@row.Timestamp.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@row.Reading.ToString("N2")</td>
+                        <td>@row.Consumption.ToString("N2") kWh</td>
+                        <td>@row.Note</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

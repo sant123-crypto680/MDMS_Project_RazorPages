@@ -1,0 +1,73 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Zone.Meters.IndexModel
+<div class="page-head">
+    <div>
+        <h1>Meters</h1>
+        <p>Devices in your zone. Search uses status and sort on the server.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn" asp-page="Edit">Add meter</a>
+        <a class="icon-btn" asp-page-handler="Export" asp-route-state="@Model.State">Export CSV</a>
+    </div>
+</div>
+<form class="filters" method="get">
+    <select name="state">
+        <option value="">All statuses</option>
+        <option value="Active" selected="@(Model.State == "Active")">Active</option>
+        <option value="Deactivated" selected="@(Model.State == "Deactivated")">Deactivated</option>
+    </select>
+    <select name="sort">
+        <option value="installed_desc" selected="@(Model.Sort == "installed_desc")">Newest install</option>
+        <option value="installed_asc" selected="@(Model.Sort == "installed_asc")">Oldest install</option>
+        <option value="reading_desc" selected="@(Model.Sort == "reading_desc")">Highest reading</option>
+    </select>
+    <button class="btn" type="submit">Apply</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    <form method="post" asp-page-handler="Bulk" data-confirm="Deactivate the selected meters?">
+        @if (Model.Meters.Count == 0)
+        {
+            <p class="empty">No meters match this filter.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th></th><th>Meter</th><th>Owner</th><th>Tariff</th><th>Reading</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var meter in Model.Meters)
+                    {
+                        <tr>
+                            <td><input type="checkbox" name="ids" value="@meter.Id" /></td>
+                            <td>@meter.Id</td>
+                            <td>@(meter.OwnerName ?? meter.OwnerId)</td>
+                            <td>@(meter.TariffCategory ?? meter.TariffId)</td>
+                            <td>@meter.LastReading.ToString("N1")</td>
+                            <td><span class="@Ui.Badge(meter.Status)">@meter.Status</span></td>
+                            <td>
+                                <a asp-page="Edit" asp-route-id="@meter.Id">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-danger" type="submit" style="margin-top:12px">Deactivate selected</button>
+        }
+    </form>
+    @foreach (var meter in Model.Meters)
+    {
+        <form method="post" asp-page-handler="Status" class="no-print" style="display:inline">
+            <input type="hidden" name="id" value="@meter.Id" />
+            <input type="hidden" name="status" value="@(meter.Status == "Active" ? "Deactivated" : "Active")" />
+            <input type="hidden" name="p" value="@Model.Pager.Page" />
+            <input type="hidden" name="state" value="@Model.State" />
+            <button class="btn-ghost" type="submit">@(meter.Status == "Active" ? "Deactivate" : "Activate") @meter.Id</button>
+        </form>
+    }
+    <partial name="_Pager" model="Model.Pager" />
+</section>

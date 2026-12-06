@@ -1,0 +1,40 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Enterprise.MapModel
+<div class="page-head">
+    <div>
+        <h1>Zones map</h1>
+        <p>Markers use the latitude and longitude stored for each zone.</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+else
+{
+    <div id="zone-map" class="map"></div>
+    <script id="map-data" type="application/json">@Html.Raw(Model.MapJson)</script>
+}
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const raw = document.getElementById("map-data");
+        if (raw && window.L) {
+            const zones = JSON.parse(raw.textContent || "[]");
+            const map = L.map("zone-map").setView([13.0, 74.8], 9);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "&copy; OpenStreetMap"
+            }).addTo(map);
+            const bounds = [];
+            zones.forEach((zone) => {
+                if (zone.latitude == null || zone.longitude == null) return;
+                const marker = L.marker([zone.latitude, zone.longitude]).addTo(map);
+                const link = zone.googleMapsUrl ? `<br><a href="${zone.googleMapsUrl}" target="_blank" rel="noopener">Open in Google Maps</a>` : "";
+                marker.bindPopup(`<strong>${zone.name}</strong><br>${zone.location || ""}<br>Customers: ${zone.customersCount}<br>Meters: ${zone.totalMeters}<br>Consumption: ${zone.monthlyConsumptionKwh} kWh<br>Critical alerts: ${zone.criticalAlertsCount}${link}`);
+                bounds.push([zone.latitude, zone.longitude]);
+            });
+            if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+        }
+    </script>
+}

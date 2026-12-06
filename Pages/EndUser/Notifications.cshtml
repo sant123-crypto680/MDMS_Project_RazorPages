@@ -1,0 +1,47 @@
+@page
+@model MDMS_Project_RazorPages.Pages.EndUser.NotificationsModel
+<div class="page-head">
+    <div>
+        <h1>Notifications</h1>
+        <p>Messages stored for your account.</p>
+    </div>
+    <form method="post" asp-page-handler="ReadAll">
+        <button class="btn" type="submit">Mark all read</button>
+    </form>
+</div>
+<form class="filters" method="get">
+    <select name="filter">
+        <option value="all" selected="@(Model.Filter != "unread")">All</option>
+        <option value="unread" selected="@(Model.Filter == "unread")">Unread</option>
+    </select>
+    <button class="btn" type="submit">Apply</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty">No notifications in this view.</p>
+    }
+    else
+    {
+        @foreach (var item in Model.Items)
+        {
+            <article style="padding:12px 0;border-bottom:1px solid var(--line)" class="@(item.IsRead ? "" : "unread")">
+                <strong>@item.Title</strong>
+                <span class="badge info">@item.Type</span>
+                <p style="margin:6px 0">@item.Message</p>
+                <p class="note">@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
+                @if (!item.IsRead)
+                {
+                    <form method="post" asp-page-handler="Read">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button class="btn-ghost" type="submit">Mark read</button>
+                    </form>
+                }
+            </article>
+        }
+    }
+</section>

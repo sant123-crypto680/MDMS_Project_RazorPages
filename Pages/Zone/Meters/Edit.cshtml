@@ -1,0 +1,75 @@
+@page "{id?}"
+@model MDMS_Project_RazorPages.Pages.Zone.Meters.EditModel
+<div class="page-head">
+    <div>
+        <h1>@(Model.IsNew ? "Add meter" : "Edit " + Model.Id)</h1>
+        <p>A meter belongs to one customer and one zone.</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    <form method="post">
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Id">Meter ID</label>
+                @if (Model.IsNew)
+                {
+                    <input asp-for="Id" required />
+                }
+                else
+                {
+                    <input asp-for="Id" required readonly />
+                }
+            </div>
+            <div class="field">
+                <label asp-for="OwnerId">Customer</label>
+                <select asp-for="OwnerId" required>
+                    @foreach (var user in Model.Customers)
+                    {
+                        <option value="@user.Id">@user.Name (@user.Id)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label asp-for="TariffId">Tariff</label>
+                <select asp-for="TariffId" required>
+                    @foreach (var tariff in Model.Tariffs)
+                    {
+                        <option value="@tariff.Id">@tariff.Category (@tariff.Id)</option>
+                    }
+                </select>
+            </div>
+            @if (Model.RoleName == "enterprise")
+            {
+                <div class="field">
+                    <label asp-for="ZoneIdValue">Zone</label>
+                    <select asp-for="ZoneIdValue" required>
+                        @foreach (var zone in Model.Zones)
+                        {
+                            <option value="@zone.Id">@zone.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="field">
+                <label asp-for="Address">Address</label>
+                <input asp-for="Address" />
+            </div>
+            <div class="field">
+                <label asp-for="Status">Status</label>
+                <select asp-for="Status">
+                    <option>Active</option>
+                    <option>Deactivated</option>
+                </select>
+            </div>
+        </div>
+        <label class="check"><input asp-for="IsPrimary" /> Primary meter for this customer</label>
+        <div style="margin-top:14px">
+            <button class="btn" type="submit">Save meter</button>
+            <a class="btn-ghost" asp-page="Index">Cancel</a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,58 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Zone.ImportModel
+<div class="page-head">
+    <div>
+        <h1>Import CSV</h1>
+        <p>Preview checks the file first. Import writes only the valid rows.</p>
+    </div>
+</div>
+<div class="grid cards-2">
+    <section class="card">
+        <h2>Customers</h2>
+        <p class="note">Columns: Name, Email, Phone, Address, ZoneId. <a href="~/samples/customers.csv">Sample file</a></p>
+        <form method="post" enctype="multipart/form-data" asp-page-handler="Customers">
+            <div class="field"><input type="file" name="file" accept=".csv,text/csv" required /></div>
+            <button class="icon-btn" name="preview" value="true" type="submit">Preview</button>
+            <button class="btn" name="preview" value="false" type="submit">Import valid rows</button>
+        </form>
+    </section>
+    <section class="card">
+        <h2>Meters</h2>
+        <p class="note">Columns: Id, OwnerId, ZoneId, TariffId, Address. <a href="~/samples/meters.csv">Sample file</a></p>
+        <form method="post" enctype="multipart/form-data" asp-page-handler="Meters">
+            <div class="field"><input type="file" name="file" accept=".csv,text/csv" required /></div>
+            <button class="icon-btn" name="preview" value="true" type="submit">Preview</button>
+            <button class="btn" name="preview" value="false" type="submit">Import valid rows</button>
+        </form>
+    </section>
+</div>
+@if (Model.Result != null)
+{
+    <section class="card" style="margin-top:14px">
+        <h2>@(Model.Result.Preview ? "Preview" : "Import") result</h2>
+        <p>Valid rows: @Model.Result.ValidCount. Errors: @Model.Result.ErrorCount.</p>
+        @if (Model.Result.Sample.Count > 0)
+        {
+            <ul>
+            @foreach (var row in Model.Result.Sample)
+            {
+                <li>@row.Name · @row.Email · @row.ZoneId</li>
+            }
+            </ul>
+        }
+        @if (Model.Result.Errors.Count > 0)
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Row</th><th>Error</th></tr></thead>
+                    <tbody>
+                    @foreach (var error in Model.Result.Errors)
+                    {
+                        <tr><td>@error.Row</td><td>@error.Error</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

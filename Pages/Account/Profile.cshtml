@@ -1,0 +1,59 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Account.ProfileModel
+<div class="page-head">
+    <div>
+        <h1>Profile &amp; security</h1>
+        <p>@Ui.RoleLabel(Model.Profile?.Role) @if (!string.IsNullOrEmpty(Model.Profile?.ZoneName)) { <text>· @Model.Profile.ZoneName</text> }</p>
+    </div>
+</div>
+@if (Model.Profile == null)
+{
+    <div class="card"><p class="empty">Profile could not be loaded.</p></div>
+}
+else
+{
+    <div class="grid cards-2">
+        <section class="card">
+            <h2>Profile</h2>
+            <form method="post" asp-page-handler="Profile">
+                <div class="field">
+                    <label>Email</label>
+                    <input value="@Model.Profile.Email" disabled />
+                </div>
+                <div class="field">
+                    <label asp-for="Name">Name</label>
+                    <input asp-for="Name" required />
+                </div>
+                <div class="field">
+                    <label asp-for="Phone">Phone</label>
+                    <input asp-for="Phone" />
+                </div>
+                <div class="field">
+                    <label asp-for="Address">Address</label>
+                    <textarea asp-for="Address" rows="3"></textarea>
+                </div>
+                <label class="check"><input asp-for="EmailAlerts" /> Email notifications</label>
+                <label class="check"><input asp-for="SmsAlerts" /> SMS notifications (saved only, not sent)</label>
+                <div style="margin-top:12px"><button class="btn" type="submit">Save profile</button></div>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Change password</h2>
+            <form method="post" asp-page-handler="Password">
+                <div class="field">
+                    <label asp-for="CurrentPassword">Current password</label>
+                    <input asp-for="CurrentPassword" type="password" required />
+                </div>
+                <div class="field">
+                    <label asp-for="NewPassword">New password</label>
+                    <input asp-for="NewPassword" type="password" minlength="5" required />
+                </div>
+                <div class="field">
+                    <label asp-for="ConfirmPassword">Confirm password</label>
+                    <input asp-for="ConfirmPassword" type="password" minlength="5" required />
+                </div>
+                <button class="btn" type="submit">Update password</button>
+            </form>
+        </section>
+    </div>
+}

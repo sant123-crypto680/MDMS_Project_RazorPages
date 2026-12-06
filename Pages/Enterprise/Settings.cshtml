@@ -1,0 +1,34 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Enterprise.SettingsModel
+<div class="page-head">
+    <div>
+        <h1>Enterprise settings</h1>
+        <p>Organisation defaults stored by the API.</p>
+    </div>
+</div>
+@if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
+else if (Model.Settings == null)
+{
+    <section class="card"><p class="empty">Enterprise settings were not found.</p></section>
+}
+else
+{
+    <section class="card">
+        <form method="post">
+            <input type="hidden" asp-for="Settings.Id" />
+            <div class="form-grid">
+                <div class="field"><label asp-for="Settings.DataRetentionDays">Data retention (days)</label><input asp-for="Settings.DataRetentionDays" /></div>
+                <div class="field"><label asp-for="Settings.AutoLogoutMinutes">Auto logout (minutes)</label><input asp-for="Settings.AutoLogoutMinutes" /></div>
+                <div class="field"><label asp-for="Settings.AuditLogRetentionDays">Audit retention (days)</label><input asp-for="Settings.AuditLogRetentionDays" /></div>
+                <div class="field"><label asp-for="Settings.TimeZone">Time zone</label><input asp-for="Settings.TimeZone" /></div>
+                <div class="field"><label asp-for="Settings.DefaultLanguage">Language</label><input asp-for="Settings.DefaultLanguage" /></div>
+                <div class="field"><label asp-for="Settings.Currency">Currency</label><input asp-for="Settings.Currency" /></div>
+            </div>
+            <div class="field">
+                <label asp-for="Settings.NotificationDefaults">Notification defaults (JSON)</label>
+                <textarea asp-for="Settings.NotificationDefaults" rows="3"></textarea>
+            </div>
+            <button class="btn" type="submit">Save settings</button>
+        </form>
+    </section>
+}

@@ -1,0 +1,57 @@
+@page "{id}"
+@model MDMS_Project_RazorPages.Pages.EndUser.Bills.DetailsModel
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+else if (Model.Bill != null)
+{
+    var bill = Model.Bill;
+    <div class="page-head">
+        <div>
+            <h1>Bill @bill.BillingMonth</h1>
+            <p>@bill.Id · meter @bill.MeterId</p>
+        </div>
+        <div class="page-actions no-print">
+            <button class="icon-btn" type="button" onclick="window.print()">Print</button>
+            <a class="btn" asp-page-handler="Pdf" asp-route-id="@bill.Id">Download PDF</a>
+        </div>
+    </div>
+    <div class="grid stats">
+        <article class="card"><p class="stat-label">Amount</p><p class="stat-value">@Ui.Inr(bill.Amount)</p></article>
+        <article class="card"><p class="stat-label">Units</p><p class="stat-value">@bill.TotalUnits.ToString("N1")</p></article>
+        <article class="card"><p class="stat-label">Due</p><p class="stat-value" style="font-size:20px">@Ui.When(bill.DueDate)</p></article>
+        <article class="card"><p class="stat-label">Status</p><p class="stat-value" style="font-size:20px"><span class="@Ui.Badge(bill.Status)">@bill.Status</span></p></article>
+    </div>
+    <section class="card" style="margin-top:14px">
+        <h2>Charges</h2>
+        <p>Previous reading @bill.PreviousReading.ToString("N2") · current @bill.CurrentReading.ToString("N2")</p>
+        <p>Energy @Ui.Inr(bill.EnergyCharge) · fixed @Ui.Inr(bill.FixedCharge) · tax @Ui.Inr(bill.TaxAmount)</p>
+    </section>
+    <section class="card" style="margin-top:14px">
+        <h2>Daily breakdown</h2>
+        @if (Model.Days.Count == 0)
+        {
+            <p class="empty">No daily rows are stored for this bill.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Date</th><th>Reading</th><th>Consumption</th><th>Cost</th></tr></thead>
+                    <tbody>
+                    @foreach (var day in Model.Days)
+                    {
+                        <tr>
+                            <td>@Ui.When(day.Date)</td>
+                            <td>@day.Reading.ToString("N2")</td>
+                            <td>@day.Consumption.ToString("N2") kWh</td>
+                            <td>@Ui.Inr(day.Cost)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

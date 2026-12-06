@@ -1,0 +1,56 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Reports.IndexModel
+<div class="page-head">
+    <div>
+        <h1>Consumption report</h1>
+        <p>Totals from stored bills for the selected month.</p>
+    </div>
+</div>
+<form class="filters" method="get">
+    @if (Model.RoleName == "enterprise")
+    {
+        <select name="zoneId">
+            <option value="">All zones</option>
+            @foreach (var zone in Model.Zones)
+            {
+                <option value="@zone.Id" selected="@(Model.ZoneIdFilter == zone.Id)">@zone.Name</option>
+            }
+        </select>
+    }
+    <input name="month" value="@Model.Month" placeholder="2026-10" />
+    <button class="btn" type="submit">Run report</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (!string.IsNullOrEmpty(Model.ChartJson))
+    {
+        <canvas data-chart="@Model.ChartJson"></canvas>
+    }
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="empty">No bill totals for this filter.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Zone</th><th>Month</th><th>Bills</th><th>kWh</th><th>Amount</th></tr></thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.ZoneId</td>
+                        <td>@row.BillingMonth</td>
+                        <td>@row.TotalBills</td>
+                        <td>@row.TotalUnitsKwh.ToString("N1")</td>
+                        <td>@Ui.Inr(row.TotalAmountInr)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

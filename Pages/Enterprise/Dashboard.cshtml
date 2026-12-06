@@ -1,0 +1,76 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Enterprise.DashboardModel
+<div class="page-head">
+    <div>
+        <h1>Enterprise overview</h1>
+        <p>All zones in the organisation.</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+else if (Model.Data != null)
+{
+    var data = Model.Data;
+    <div class="grid stats">
+        <article class="card"><p class="stat-label">Zones</p><p class="stat-value">@data.TotalZones</p></article>
+        <article class="card"><p class="stat-label">Meters</p><p class="stat-value">@data.TotalMeters</p></article>
+        <article class="card"><p class="stat-label">Customers</p><p class="stat-value">@data.TotalCustomers</p></article>
+        <article class="card"><p class="stat-label">Critical alerts</p><p class="stat-value">@data.CriticalAlertsCount</p></article>
+    </div>
+    <div class="grid stats" style="margin-top:14px">
+        <article class="card"><p class="stat-label">Consumption</p><p class="stat-value">@data.TotalElectricityConsumptionKwh.ToString("N0")</p><p class="stat-hint">kWh</p></article>
+        <article class="card"><p class="stat-label">Revenue</p><p class="stat-value">@Ui.Inr(data.TotalRevenueInr)</p></article>
+        <article class="card"><p class="stat-label">Pending</p><p class="stat-value">@Ui.Inr(data.TotalPendingPaymentsInr)</p></article>
+    </div>
+    <div class="grid cards-2" style="margin-top:14px">
+        <section class="card">
+            <h2>Consumption by zone</h2>
+            @if (string.IsNullOrEmpty(Model.ChartJson))
+            {
+                <p class="empty">No zone totals yet.</p>
+            }
+            else
+            {
+                <canvas data-chart="@Model.ChartJson"></canvas>
+            }
+        </section>
+        <section class="card">
+            <h2>Critical alerts</h2>
+            @if (data.RecentCriticalAlerts.Count == 0)
+            {
+                <p class="empty">No critical alerts.</p>
+            }
+            else
+            {
+                @foreach (var alert in data.RecentCriticalAlerts.Take(8))
+                {
+                    <p><strong>@alert.ZoneName</strong> · @alert.Message</p>
+                }
+                <a asp-page="/Alerts/Index">Open alerts</a>
+            }
+        </section>
+    </div>
+    <section class="card" style="margin-top:14px">
+        <h2>Zone performance</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Zone</th><th>Meters</th><th>Customers</th><th>kWh</th><th>Revenue</th><th>Pending</th></tr></thead>
+                <tbody>
+                @foreach (var zone in data.ZoneWisePerformance)
+                {
+                    <tr>
+                        <td><a asp-page="/Enterprise/Zones/Edit" asp-route-id="@zone.ZoneId">@zone.ZoneName</a></td>
+                        <td>@zone.MetersCount</td>
+                        <td>@zone.CustomersCount</td>
+                        <td>@zone.ConsumptionKwh.ToString("N1")</td>
+                        <td>@Ui.Inr(zone.RevenueInr)</td>
+                        <td>@Ui.Inr(zone.PendingAmountInr)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

@@ -1,0 +1,55 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Enterprise.Zones.IndexModel
+<div class="page-head">
+    <div>
+        <h1>Zones</h1>
+        <p>Organisation areas and the admin assigned to each one.</p>
+    </div>
+    <a class="btn" asp-page="Edit">Add zone</a>
+</div>
+<form class="filters" method="get">
+    <input name="q" value="@Model.Query" placeholder="Name or location" />
+    <select name="state">
+        <option value="">All statuses</option>
+        <option value="Active" selected="@(Model.State == "Active")">Active</option>
+        <option value="Deactivated" selected="@(Model.State == "Deactivated")">Deactivated</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+</form>
+@if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
+<section class="card">
+    @if (Model.Zones.Count == 0)
+    {
+        <p class="empty">No zones match this search.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Admin</th><th>Meters</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var zone in Model.Zones)
+                {
+                    <tr>
+                        <td>@zone.Id</td>
+                        <td>@zone.Name</td>
+                        <td>@zone.Location</td>
+                        <td>@zone.AdminName</td>
+                        <td>@zone.TotalMeters</td>
+                        <td><span class="@Ui.Badge(zone.Status)">@zone.Status</span></td>
+                        <td>
+                            <a asp-page="Edit" asp-route-id="@zone.Id">Edit</a>
+                            <form method="post" asp-page-handler="Status" style="display:inline" data-confirm="Change status for @zone.Name? @zone.TotalMeters meters are in this zone.">
+                                <input type="hidden" name="id" value="@zone.Id" />
+                                <input type="hidden" name="status" value="@(zone.Status == "Active" ? "Deactivated" : "Active")" />
+                                <button class="btn-ghost" type="submit">@(zone.Status == "Active" ? "Deactivate" : "Activate")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</section>

@@ -1,0 +1,50 @@
+@page "{id?}"
+@model MDMS_Project_RazorPages.Pages.Enterprise.Users.EditModel
+<div class="page-head">
+    <div>
+        <h1>@(Model.IsNew ? "Add zone admin" : "Edit " + Model.Name)</h1>
+        <p>Customer records are created from the zone admin area.</p>
+    </div>
+</div>
+@if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
+<section class="card">
+    <form method="post">
+        <div class="form-grid">
+            <div class="field"><label asp-for="Id">User ID</label>@if (Model.IsNew) { <input asp-for="Id" required /> } else { <input asp-for="Id" readonly /> }</div>
+            <div class="field"><label asp-for="Name">Name</label><input asp-for="Name" required /></div>
+            <div class="field"><label asp-for="Email">Email</label><input asp-for="Email" type="email" required /></div>
+            <div class="field"><label asp-for="Phone">Phone</label><input asp-for="Phone" /></div>
+            <div class="field">
+                <label asp-for="RoleName">Role</label>
+                @if (Model.IsNew)
+                {
+                    <input asp-for="RoleName" value="zone_admin" readonly />
+                }
+                else
+                {
+                    <select asp-for="RoleName">
+                        <option value="zone_admin">Zone admin</option>
+                        <option value="enterprise">Enterprise</option>
+                        <option value="end_user">Customer</option>
+                    </select>
+                }
+            </div>
+            <div class="field">
+                <label asp-for="ZoneIdValue">Zone</label>
+                <select asp-for="ZoneIdValue">
+                    <option value="">None</option>
+                    @foreach (var zone in Model.Zones)
+                    {
+                        <option value="@zone.Id">@zone.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label asp-for="Status">Status</label>
+                <select asp-for="Status"><option>Active</option><option>Deactivated</option></select>
+            </div>
+        </div>
+        <button class="btn" type="submit">Save user</button>
+        <a class="btn-ghost" asp-page="Index">Cancel</a>
+    </form>
+</section>

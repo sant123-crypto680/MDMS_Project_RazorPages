@@ -1,0 +1,15 @@
+@model PagerVm
+@if (Model.TotalPages > 1)
+{
+    <div class="pager">
+        @if (Model.Page > 1)
+        {
+            <a class="icon-btn" href="@Model.Link(Model.Page - 1)">Previous</a>
+        }
+        <span class="note">Page @Model.Page of @Model.TotalPages (@Model.TotalCount records)</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="icon-btn" href="@Model.Link(Model.Page + 1)">Next</a>
+        }
+    </div>
+}

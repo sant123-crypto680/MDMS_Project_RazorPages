@@ -1,0 +1,35 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Zone.SettingsModel
+<div class="page-head">
+    <div>
+        <h1>Zone settings</h1>
+        <p>Thresholds used when operations review this zone.</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+else if (Model.Settings == null)
+{
+    <section class="card"><p class="empty">No settings row exists for this zone.</p></section>
+}
+else
+{
+    <section class="card">
+        <form method="post">
+            <input type="hidden" asp-for="Settings.Id" />
+            <input type="hidden" asp-for="Settings.ZoneId" />
+            <div class="form-grid">
+                <div class="field"><label asp-for="Settings.HighConsumptionThreshold">High consumption (kWh)</label><input asp-for="Settings.HighConsumptionThreshold" /></div>
+                <div class="field"><label asp-for="Settings.LowConsumptionThreshold">Low consumption (kWh)</label><input asp-for="Settings.LowConsumptionThreshold" /></div>
+                <div class="field"><label asp-for="Settings.AbnormalReadingFrequency">Abnormal reading frequency</label><input asp-for="Settings.AbnormalReadingFrequency" /></div>
+                <div class="field"><label asp-for="Settings.InactiveMeterHours">Inactive meter (hours)</label><input asp-for="Settings.InactiveMeterHours" /></div>
+            </div>
+            <label class="check"><input asp-for="Settings.NotifyEmail" /> Email</label>
+            <label class="check"><input asp-for="Settings.NotifySms" /> SMS</label>
+            <label class="check"><input asp-for="Settings.NotifyInApp" /> In-app</label>
+            <div style="margin-top:14px"><button class="btn" type="submit">Save settings</button></div>
+        </form>
+    </section>
+}

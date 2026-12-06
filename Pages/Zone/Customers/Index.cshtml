@@ -1,0 +1,63 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Zone.Customers.IndexModel
+<div class="page-head">
+    <div>
+        <h1>Customers</h1>
+        <p>People in this zone. A customer can own more than one meter.</p>
+    </div>
+    <a class="btn" asp-page="Edit">Add customer</a>
+</div>
+<form class="filters" method="get">
+    <input name="q" value="@Model.Query" placeholder="Name or email" />
+    <select name="state">
+        <option value="">All statuses</option>
+        <option value="Active" selected="@(Model.State == "Active")">Active</option>
+        <option value="Deactivated" selected="@(Model.State == "Deactivated")">Deactivated</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (Model.Customers.Count == 0)
+    {
+        <p class="empty">No customers match this search.</p>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Bulk" data-confirm="Deactivate the selected customers?">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th></th><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Meters</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var user in Model.Customers)
+                    {
+                        <tr>
+                            <td><input type="checkbox" name="ids" value="@user.Id" /></td>
+                            <td>@user.Id</td>
+                            <td>@user.Name</td>
+                            <td>@user.Email</td>
+                            <td>@user.Phone</td>
+                            <td>@user.MeterCount</td>
+                            <td><span class="@Ui.Badge(user.Status)">@user.Status</span></td>
+                            <td><a asp-page="Edit" asp-route-id="@user.Id">Edit</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-danger" type="submit" style="margin-top:12px">Deactivate selected</button>
+        </form>
+        @foreach (var user in Model.Customers)
+        {
+            <form method="post" asp-page-handler="Status" style="display:inline">
+                <input type="hidden" name="id" value="@user.Id" />
+                <input type="hidden" name="status" value="@(user.Status == "Active" ? "Deactivated" : "Active")" />
+                <button class="btn-ghost" type="submit">@(user.Status == "Active" ? "Deactivate" : "Activate") @user.Id</button>
+            </form>
+        }
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</section>

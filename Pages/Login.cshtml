@@ -1,0 +1,44 @@
+@page
+@model MDMS_Project_RazorPages.Pages.LoginModel
+@{
+    Layout = "_LoginLayout";
+}
+<section class="card auth-card">
+    <div class="brand-mark">M</div>
+    <h1>Sign in to MDMS</h1>
+    <p class="note">Use the account created by your administrator. There is no public registration.</p>
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="banner bad">@Model.Error</div>
+    }
+    <form method="post">
+        <div class="field">
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" type="email" required />
+        </div>
+        <div class="field">
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" type="password" required />
+        </div>
+        <button class="btn" type="submit">Sign in</button>
+    </form>
+    <h2 style="margin-top:22px;font-size:16px;">Demo accounts</h2>
+    <p class="note">Password for every seeded account is 12345.</p>
+    @if (Model.LoadError != null)
+    {
+        <p class="note">@Model.LoadError</p>
+    }
+    <div class="demo-list">
+        @foreach (var user in Model.DemoUsers)
+        {
+            <form method="post">
+                <input type="hidden" name="Email" value="@user.Email" />
+                <input type="hidden" name="Password" value="12345" />
+                <button class="icon-btn" type="submit">
+                    <strong>@user.Name</strong> · @Ui.RoleLabel(user.Role)
+                    <span class="note">@user.Email</span>
+                </button>
+            </form>
+        }
+    </div>
+</section>

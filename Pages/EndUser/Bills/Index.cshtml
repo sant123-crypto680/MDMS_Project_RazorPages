@@ -1,0 +1,51 @@
+@page
+@model MDMS_Project_RazorPages.Pages.EndUser.Bills.IndexModel
+<div class="page-head">
+    <div>
+        <h1>My bills</h1>
+        <p>Bills already generated for your account. Payment collection is not part of this release.</p>
+    </div>
+</div>
+<form class="filters" method="get">
+    <select name="state">
+        <option value="">All statuses</option>
+        @foreach (var item in new[] { "Pending", "Paid", "Overdue" })
+        {
+            <option value="@item" selected="@(Model.State == item)">@item</option>
+        }
+    </select>
+    <button class="btn" type="submit">Filter</button>
+</form>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (Model.Bills.Count == 0)
+    {
+        <p class="empty">No bills match this filter.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Month</th><th>Meter</th><th>Units</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var bill in Model.Bills)
+                {
+                    <tr>
+                        <td>@bill.BillingMonth</td>
+                        <td>@bill.MeterId</td>
+                        <td>@bill.TotalUnits.ToString("N1")</td>
+                        <td>@Ui.Inr(bill.Amount)</td>
+                        <td>@Ui.When(bill.DueDate)</td>
+                        <td><span class="@Ui.Badge(bill.Status)">@bill.Status</span></td>
+                        <td><a asp-page="Details" asp-route-id="@bill.Id">View</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</section>

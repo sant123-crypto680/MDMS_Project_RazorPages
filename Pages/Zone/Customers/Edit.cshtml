@@ -1,0 +1,51 @@
+@page "{id?}"
+@model MDMS_Project_RazorPages.Pages.Zone.Customers.EditModel
+<div class="page-head">
+    <div>
+        <h1>@(Model.IsNew ? "Add customer" : "Edit " + Model.Name)</h1>
+        <p>New customers can sign in with password 12345 until they change it.</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    <form method="post">
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Id">Customer ID</label>
+                @if (Model.IsNew) { <input asp-for="Id" required /> } else { <input asp-for="Id" readonly /> }
+            </div>
+            <div class="field"><label asp-for="Name">Name</label><input asp-for="Name" required /></div>
+            <div class="field"><label asp-for="Email">Email</label><input asp-for="Email" type="email" required /></div>
+            <div class="field"><label asp-for="Phone">Phone</label><input asp-for="Phone" /></div>
+            <div class="field"><label asp-for="Address">Address</label><input asp-for="Address" /></div>
+            <div class="field">
+                <label asp-for="Status">Status</label>
+                <select asp-for="Status"><option>Active</option><option>Deactivated</option><option>Pending</option></select>
+            </div>
+        </div>
+        <button class="btn" type="submit">Save customer</button>
+        <a class="btn-ghost" asp-page="Index">Cancel</a>
+    </form>
+</section>
+@if (!Model.IsNew)
+{
+    <section class="card" style="margin-top:14px">
+        <h2>Meters</h2>
+        @if (Model.Meters.Count == 0)
+        {
+            <p class="empty">This customer has no meters yet.</p>
+        }
+        else
+        {
+            <ul>
+            @foreach (var meter in Model.Meters)
+            {
+                <li><a asp-page="/Zone/Meters/Edit" asp-route-id="@meter.Id">@meter.Id</a> · @meter.Status · @meter.Address</li>
+            }
+            </ul>
+        }
+    </section>
+}

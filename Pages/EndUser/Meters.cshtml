@@ -1,0 +1,40 @@
+@page
+@model MDMS_Project_RazorPages.Pages.EndUser.MetersModel
+<div class="page-head">
+    <div>
+        <h1>My meters</h1>
+        <p>Meters linked to your account.</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (Model.Meters.Count == 0)
+    {
+        <p class="empty">No meters are assigned to this account.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Meter</th><th>Tariff</th><th>Address</th><th>Last reading</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var meter in Model.Meters)
+                {
+                    <tr>
+                        <td>@meter.Id @if (meter.IsPrimary) { <span class="badge info">Primary</span> }</td>
+                        <td>@(meter.TariffCategory ?? meter.TariffId)</td>
+                        <td>@meter.Address</td>
+                        <td>@meter.LastReading.ToString("N2") kWh<br /><span class="note">@Ui.When(meter.LastReadingAt)</span></td>
+                        <td><span class="@Ui.Badge(meter.Status)">@meter.Status</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

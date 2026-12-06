@@ -1,0 +1,120 @@
+using System.Text.Json;
+using MDMS_Project_RazorPages.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MDMS_Project_RazorPages.Pages.Account;
+
+public class ProfileModel : AppPageModel
+{
+    public ProfileVm? Profile { get; set; }
+
+    [BindProperty]
+    public string Name { get; set; } = string.Empty;
+
+    [BindProperty]
+    public string? Phone { get; set; }
+
+    [BindProperty]
+    public string? Address { get; set; }
+
+    [BindProperty]
+    public bool EmailAlerts { get; set; } = true;
+
+    [BindProperty]
+    public bool SmsAlerts { get; set; }
+
+    [BindProperty]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [BindProperty]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [BindProperty]
+    public string ConfirmPassword { get; set; } = string.Empty;
+
+    public async Task OnGetAsync() => await LoadAsync();
+
+    public async Task<IActionResult> OnPostProfileAsync()
+    {
+        var prefs = JsonSerializer.Serialize(new { email = EmailAlerts, sms = SmsAlerts });
+        var result = await Api.PutAsync<MessageVm>("api/Settings/profile", new
+        {
+            name = Name,
+            phone = Phone,
+            address = Address,
+            notificationPrefs = prefs
+        });
+
+        if (!result.Ok)
+        {
+            Failure(result.Error);
+            await LoadAsync();
+            return Page();
+        }
+
+        HttpContext.Session.SetString(Services.SessionKeys.Name, Name);
+        Success("Profile saved.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostPasswordAsync()
+    {
+        if (NewPassword.Length < 5)
+        {
+            Failure("New password must be at least 5 characters.");
+            await LoadAsync();
+            return Page();
+        }
+
+        if (NewPassword != ConfirmPassword)
+        {
+            Failure("New password and confirmation do not match.");
+            await LoadAsync();
+            return Page();
+        }
+
+        var result = await Api.PostAsync<MessageVm>("api/Auth/change-password", new
+        {
+            currentPassword = CurrentPassword,
+            newPassword = NewPassword
+        });
+
+        if (!result.Ok)
+        {
+            Failure(result.Error);
+            await LoadAsync();
+            return Page();
+        }
+
+        Success("Password changed.");
+        return RedirectToPage();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Api.GetAsync<ProfileVm>("api/Settings/profile");
+        if (!result.Ok || result.Data == null)
+        {
+            Failure(result.Error);
+            return;
+        }
+
+        Profile = result.Data;
+        Name = Profile.Name;
+        Phone = Profile.Phone;
+        Address = Profile.Address;
+        if (!string.IsNullOrWhiteSpace(Profile.NotificationPrefs))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(Profile.NotificationPrefs);
+                if (doc.RootElement.TryGetProperty("email", out var email)) EmailAlerts = email.GetBoolean();
+                if (doc.RootElement.TryGetProperty("sms", out var sms)) SmsAlerts = sms.GetBoolean();
+            }
+            catch (JsonException)
+            {
+                EmailAlerts = true;
+            }
+        }
+    }
+}

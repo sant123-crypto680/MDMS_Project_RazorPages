@@ -1,0 +1,39 @@
+@page
+@model MDMS_Project_RazorPages.Pages.EndUser.PaymentsModel
+<div class="page-head">
+    <div>
+        <h1>My payments</h1>
+        <p>Payments already recorded against your bills.</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+<section class="card">
+    @if (Model.Payments.Count == 0)
+    {
+        <p class="empty">No payments are recorded for this account.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>When</th><th>Bill</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var payment in Model.Payments)
+                {
+                    <tr>
+                        <td>@Ui.When(payment.PaidOn)</td>
+                        <td><a asp-page="/EndUser/Bills/Details" asp-route-id="@payment.BillId">@payment.BillId</a></td>
+                        <td>@payment.Method</td>
+                        <td>@payment.TransactionRef</td>
+                        <td>@Ui.Inr(payment.AmountPaid)</td>
+                        <td><span class="@Ui.Badge(payment.Status)">@payment.Status</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

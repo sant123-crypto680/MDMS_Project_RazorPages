@@ -1,0 +1,46 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Enterprise.AuditLogsModel
+<div class="page-head">
+    <div>
+        <h1>Audit logs</h1>
+        <p>Administrative actions recorded by the API.</p>
+    </div>
+    <a class="btn" asp-page-handler="Export">Download CSV</a>
+</div>
+<form class="filters" method="get">
+    <input name="action" value="@Model.Action" placeholder="Action contains" />
+    <select name="state">
+        <option value="">All results</option>
+        <option value="Success" selected="@(Model.State == "Success")">Success</option>
+        <option value="Failed" selected="@(Model.State == "Failed")">Failed</option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+</form>
+@if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
+<section class="card">
+    @if (Model.Logs.Count == 0)
+    {
+        <p class="empty">No audit rows match this filter.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>When</th><th>User</th><th>Action</th><th>Resource</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var log in Model.Logs)
+                {
+                    <tr>
+                        <td>@log.Timestamp.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@(log.UserName ?? log.UserId)</td>
+                        <td>@log.Action</td>
+                        <td>@log.Resource</td>
+                        <td><span class="@Ui.Badge(log.Status)">@log.Status</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</section>

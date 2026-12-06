@@ -1,0 +1,176 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = MDMS_Project_RazorPages
+build_property.RootNamespace = MDMS_Project_RazorPages
+build_property.ProjectDir = C:\Users\SantoshSaw\OneDrive - Esyasoft Technologies Pvt. Ltd\Desktop\Group Project\MDMS_Project_RazorPages\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 10.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\SantoshSaw\OneDrive - Esyasoft Technologies Pvt. Ltd\Desktop\Group Project\MDMS_Project_RazorPages
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/AccessDenied.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjZXNzRGVuaWVkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Account/Logout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxMb2dvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Account/Profile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxQcm9maWxlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Alerts/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWxlcnRzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/EndUser/Bills/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5kVXNlclxCaWxsc1xEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/EndUser/Bills/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5kVXNlclxCaWxsc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/EndUser/Consumption.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5kVXNlclxDb25zdW1wdGlvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/EndUser/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5kVXNlclxEYXNoYm9hcmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/EndUser/Meters.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5kVXNlclxNZXRlcnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/EndUser/Notifications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5kVXNlclxOb3RpZmljYXRpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/EndUser/Payments.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5kVXNlclxQYXltZW50cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/AuditLogs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxBdWRpdExvZ3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxEYXNoYm9hcmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Map.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxNYXAuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Meters/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxNZXRlcnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Settings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxTZXR0aW5ncy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Users/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxVc2Vyc1xFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Users/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxVc2Vyc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Zones/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxab25lc1xFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Enterprise/Zones/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW50ZXJwcmlzZVxab25lc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRXJyb3IuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9naW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/NotFound.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTm90Rm91bmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Reports/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUmVwb3J0c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Shared/Components/Unread/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXENvbXBvbmVudHNcVW5yZWFkXERlZmF1bHQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Shared/_LoginLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9Mb2dpbkxheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Shared/_Pager.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9QYWdlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Zone/Customers/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcWm9uZVxDdXN0b21lcnNcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Zone/Customers/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcWm9uZVxDdXN0b21lcnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Zone/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcWm9uZVxEYXNoYm9hcmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Zone/Import.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcWm9uZVxJbXBvcnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Zone/Meters/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcWm9uZVxNZXRlcnNcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Zone/Meters/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcWm9uZVxNZXRlcnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/Zone/Settings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcWm9uZVxTZXR0aW5ncy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/SantoshSaw/OneDrive - Esyasoft Technologies Pvt. Ltd/Desktop/Group Project/MDMS_Project_RazorPages/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 

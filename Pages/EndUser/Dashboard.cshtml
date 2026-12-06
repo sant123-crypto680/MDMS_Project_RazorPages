@@ -1,0 +1,76 @@
+@page
+@model MDMS_Project_RazorPages.Pages.EndUser.DashboardModel
+<div class="page-head">
+    <div>
+        <h1>Hello, @(Model.Data?.UserName ?? Model.DisplayName)</h1>
+        <p>@DateTime.Now.ToString("dddd, dd MMMM yyyy") · @(Model.Data?.ZoneName ?? Model.ZoneName)</p>
+    </div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+else if (Model.Data != null)
+{
+    var data = Model.Data;
+    <div class="grid stats">
+        <article class="card">
+            <p class="stat-label">Meters</p>
+            <p class="stat-value">@data.TotalMeters</p>
+            <p class="stat-hint">Primary @data.PrimaryMeter?.Id · @data.PrimaryMeter?.Status</p>
+        </article>
+        <article class="card">
+            <p class="stat-label">This month</p>
+            <p class="stat-value">@(data.CurrentMonthBill?.ConsumptionUnits.ToString("N1") ?? "0") kWh</p>
+            <p class="stat-hint">@data.CurrentMonthBill?.BillingMonth</p>
+        </article>
+        <article class="card">
+            <p class="stat-label">Current bill</p>
+            <p class="stat-value">@Ui.Inr(data.CurrentMonthBill?.Amount ?? 0)</p>
+            <p class="stat-hint">Due @Ui.When(data.CurrentMonthBill?.DueDate) · @data.CurrentMonthBill?.Status</p>
+        </article>
+        <article class="card">
+            <p class="stat-label">Outstanding</p>
+            <p class="stat-value">@Ui.Inr(data.OutstandingBalance)</p>
+            <p class="stat-hint">Last payment @Ui.Inr(data.LastPayment?.Amount ?? 0) on @Ui.When(data.LastPayment?.PaidOn)</p>
+        </article>
+    </div>
+    <div class="grid cards-2" style="margin-top:14px">
+        <section class="card">
+            <h2>Usage</h2>
+            @if (string.IsNullOrEmpty(Model.ChartJson))
+            {
+                <p class="empty">No consumption series for this account yet.</p>
+            }
+            else
+            {
+                <canvas data-chart="@Model.ChartJson"></canvas>
+            }
+        </section>
+        <section class="card">
+            <h2>Recent bills</h2>
+            @if (data.RecentBills.Count == 0)
+            {
+                <p class="empty">No bills yet.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Month</th><th>Amount</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var bill in data.RecentBills)
+                        {
+                            <tr>
+                                <td><a asp-page="/EndUser/Bills/Details" asp-route-id="@bill.Id">@bill.BillingMonth</a></td>
+                                <td>@Ui.Inr(bill.Amount)</td>
+                                <td><span class="@Ui.Badge(bill.Status)">@bill.Status</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+}

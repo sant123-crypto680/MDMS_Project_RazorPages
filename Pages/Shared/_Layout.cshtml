@@ -1,0 +1,111 @@
+@inject IHttpContextAccessor Http
+@{
+    var session = Http.HttpContext?.Session;
+    var role = session?.GetString(SessionKeys.Role) ?? "";
+    var name = session?.GetString(SessionKeys.Name) ?? "User";
+    var email = session?.GetString(SessionKeys.Email) ?? "";
+    var zone = session?.GetString(SessionKeys.ZoneName);
+    var path = Http.HttpContext?.Request.Path.Value ?? "";
+    string Active(string prefix) => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var roleText = role switch
+    {
+        "enterprise" => "Enterprise Admin",
+        "zone_admin" => string.IsNullOrEmpty(zone) ? "Zone Admin" : "Zone Admin · " + zone,
+        _ => "Customer Portal"
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MDMS</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">M</div>
+            <div>
+                <strong>MDMS</strong>
+                <span>Smart Grid Portal</span>
+            </div>
+        </div>
+        <div class="role-pill">@roleText</div>
+        <nav class="nav">
+            @if (role == "enterprise")
+            {
+                <a class="@Active("/Enterprise/Dashboard")" asp-page="/Enterprise/Dashboard">Overview</a>
+                <a class="@Active("/Enterprise/Zones")" asp-page="/Enterprise/Zones/Index">Zones</a>
+                <a class="@Active("/Enterprise/Map")" asp-page="/Enterprise/Map">Map</a>
+                <a class="@Active("/Enterprise/Users")" asp-page="/Enterprise/Users/Index">Users &amp; roles</a>
+                <a class="@Active("/Enterprise/Meters")" asp-page="/Enterprise/Meters/Index">Meters</a>
+                <a class="@Active("/Reports")" asp-page="/Reports/Index">Reports</a>
+                <a class="@Active("/Enterprise/AuditLogs")" asp-page="/Enterprise/AuditLogs">Audit logs</a>
+                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">Alerts</a>
+                <a class="@Active("/Enterprise/Settings")" asp-page="/Enterprise/Settings">Settings</a>
+            }
+            else if (role == "zone_admin")
+            {
+                <a class="@Active("/Zone/Dashboard")" asp-page="/Zone/Dashboard">Zone dashboard</a>
+                <a class="@Active("/Zone/Meters")" asp-page="/Zone/Meters/Index">Meters</a>
+                <a class="@Active("/Zone/Customers")" asp-page="/Zone/Customers/Index">Customers</a>
+                <a class="@Active("/Zone/Import")" asp-page="/Zone/Import">Import CSV</a>
+                <a class="@Active("/Reports")" asp-page="/Reports/Index">Reports</a>
+                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">Alerts</a>
+                <a class="@Active("/Zone/Settings")" asp-page="/Zone/Settings">Zone settings</a>
+            }
+            else
+            {
+                <a class="@Active("/EndUser/Dashboard")" asp-page="/EndUser/Dashboard">Dashboard</a>
+                <a class="@Active("/EndUser/Meters")" asp-page="/EndUser/Meters">Meters</a>
+                <a class="@Active("/EndUser/Consumption")" asp-page="/EndUser/Consumption">Consumption</a>
+                <a class="@Active("/EndUser/Bills")" asp-page="/EndUser/Bills/Index">Bills</a>
+                <a class="@Active("/EndUser/Payments")" asp-page="/EndUser/Payments">Payments</a>
+                <a class="@Active("/EndUser/Notifications")" asp-page="/EndUser/Notifications">Notifications</a>
+                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">Alerts</a>
+            }
+            <a class="@Active("/Account/Profile")" asp-page="/Account/Profile">Profile &amp; security</a>
+        </nav>
+        <div class="side-user">
+            <div class="avatar">@(name.Length > 0 ? name[0].ToString().ToUpper() : "U")</div>
+            <div>
+                <p>@name</p>
+                <small>@email</small>
+            </div>
+        </div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" id="menuBtn" type="button">Menu</button>
+            <div></div>
+            <div class="topbar-actions">
+                <a class="icon-btn bell" asp-page="/EndUser/Notifications" title="Notifications">
+                    Alerts
+                    @await Component.InvokeAsync("Unread")
+                </a>
+                <button class="icon-btn" id="themeBtn" type="button">Theme</button>
+                <form method="post" asp-page="/Account/Logout">
+                    <button class="btn-ghost" type="submit">Logout</button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+            @if (TempData["Success"] is string ok)
+            {
+                <div class="banner ok">@ok</div>
+            }
+            @if (TempData["Error"] is string bad)
+            {
+                <div class="banner bad">@bad</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<script src="~/js/site.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
