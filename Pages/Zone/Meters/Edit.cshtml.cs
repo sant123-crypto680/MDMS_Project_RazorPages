@@ -51,7 +51,7 @@ public class EditModel : AppPageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(string? id)
+    public async Task<IActionResult> OnPostAsync([FromRoute] string? id)
     {
         await LoadLookupsAsync();
         ExistingId = id;

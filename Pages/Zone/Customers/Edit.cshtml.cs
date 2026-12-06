@@ -30,7 +30,7 @@ public class EditModel : AppPageModel
         await LoadAsync(id);
     }
 
-    public async Task<IActionResult> OnPostAsync(string? id)
+    public async Task<IActionResult> OnPostAsync([FromRoute] string? id)
     {
         IsNew = string.IsNullOrEmpty(id);
         var zoneId = string.IsNullOrEmpty(ZoneId) ? null : ZoneId;
