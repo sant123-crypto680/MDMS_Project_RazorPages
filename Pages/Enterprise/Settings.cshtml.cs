@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Enterprise;
 
+/// <summary>
+/// Views and updates global enterprise configuration settings.
+/// </summary>
 [AuthorizeRole("enterprise")]
 public class SettingsModel : AppPageModel
 {
@@ -12,6 +15,9 @@ public class SettingsModel : AppPageModel
 
     public string? Error { get; set; }
 
+    /// <summary>
+    /// Loads the current global enterprise settings from the API.
+    /// </summary>
     public async Task OnGetAsync()
     {
         var result = await Api.GetAsync<EnterpriseSettingsVm>("api/EnterpriseSettings");
@@ -24,6 +30,9 @@ public class SettingsModel : AppPageModel
         Settings = result.Data;
     }
 
+    /// <summary>
+    /// Saves updated enterprise settings via PUT and redirects on success.
+    /// </summary>
     public async Task<IActionResult> OnPostAsync()
     {
         if (Settings == null || string.IsNullOrEmpty(Settings.Id))

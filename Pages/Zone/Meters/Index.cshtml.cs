@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Zone.Meters;
 
+/// <summary>
+/// Lists paginated meters in a zone with status updates, bulk deactivation, and CSV export.
+/// </summary>
 [AuthorizeRole("zone_admin", "enterprise")]
 public class IndexModel : AppPageModel
 {
@@ -13,6 +16,9 @@ public class IndexModel : AppPageModel
     public string? Error { get; set; }
     public PagerVm Pager { get; set; } = new();
 
+    /// <summary>
+    /// Loads a paginated, sorted, and optionally status-filtered list of meters.
+    /// </summary>
     public async Task OnGetAsync(string? state, string? sort, int p = 1)
     {
         State = state;
@@ -20,6 +26,9 @@ public class IndexModel : AppPageModel
         await LoadAsync(p);
     }
 
+    /// <summary>
+    /// Updates a meter's status via PATCH and redirects back while preserving the current page and status filter.
+    /// </summary>
     public async Task<IActionResult> OnPostStatusAsync(string id, string status, int p = 1, string? state = null)
     {
         var result = await Api.PatchAsync<MessageVm>("api/Meters/" + Uri.EscapeDataString(id) + "/status", new { status });
@@ -28,6 +37,9 @@ public class IndexModel : AppPageModel
         return RedirectToPage(new { p, state });
     }
 
+    /// <summary>
+    /// Bulk-deactivates the selected meters and redirects back to the meter list.
+    /// </summary>
     public async Task<IActionResult> OnPostBulkAsync(string[]? ids)
     {
         if (ids == null || ids.Length == 0)
@@ -42,6 +54,9 @@ public class IndexModel : AppPageModel
         return RedirectToPage();
     }
 
+    /// <summary>
+    /// Exports meters matching the optional status filter as a CSV file download.
+    /// </summary>
     public async Task<IActionResult> OnGetExportAsync(string? state)
     {
         var url = "api/Exports/meters";
@@ -56,6 +71,9 @@ public class IndexModel : AppPageModel
         return File(file.Bytes, "text/csv", file.FileName ?? "meters.csv");
     }
 
+    /// <summary>
+    /// Queries the meters API for the requested page and populates <see cref="Pager"/>.
+    /// </summary>
     private async Task LoadAsync(int p)
     {
         var url = $"api/Meters?page={p}&pageSize=10&sortBy={Uri.EscapeDataString(Sort)}";
@@ -68,6 +86,7 @@ public class IndexModel : AppPageModel
         }
 
         Meters = result.Data.Items;
+        // Keep active sort and status query parameters intact across page transitions.
         Pager = new PagerVm
         {
             Page = result.Data.Page,

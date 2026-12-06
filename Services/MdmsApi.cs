@@ -6,6 +6,9 @@ using MDMS_Project_RazorPages.Models;
 
 namespace MDMS_Project_RazorPages.Services;
 
+/// <summary>
+/// Constant session storage keys for authentication tokens and signed-in user metadata.
+/// </summary>
 public static class SessionKeys
 {
     public const string AccessToken = "AccessToken";
@@ -19,6 +22,9 @@ public static class SessionKeys
     public const string ZoneName = "ZoneName";
 }
 
+/// <summary>
+/// Typed HTTP client wrapper for communicating with the MDMS backend API and managing session auth tokens.
+/// </summary>
 public class MdmsApi
 {
     public static readonly JsonSerializerOptions JsonOpts = new()
@@ -31,38 +37,66 @@ public class MdmsApi
     private readonly IHttpClientFactory _factory;
     private readonly IHttpContextAccessor _http;
 
+    /// <summary>
+    /// Initializes a new <see cref="MdmsApi"/> client with the HTTP factory and current HTTP context accessor.
+    /// </summary>
     public MdmsApi(IHttpClientFactory factory, IHttpContextAccessor http)
     {
         _factory = factory;
         _http = http;
     }
 
+    /// <summary>
+    /// Authenticates with email and password and stores the returned tokens and user profile in session.
+    /// </summary>
     public Task<ApiCall<AuthResponseVm>> LoginAsync(string email, string password) =>
         SendAsync<AuthResponseVm>(HttpMethod.Post, "api/Auth/login", new { email, password }, authenticate: false, storeAuth: true);
 
+    /// <summary>
+    /// Notifies the API to revoke the current session and clears all local session state.
+    /// </summary>
     public async Task LogoutAsync()
     {
         await SendAsync<MessageVm>(HttpMethod.Post, "api/Auth/logout", new { }, authenticate: true, storeAuth: false);
         _http.HttpContext?.Session.Clear();
     }
 
+    /// <summary>
+    /// Sends an authenticated GET request and deserializes the JSON response as <typeparamref name="T"/>.
+    /// </summary>
     public Task<ApiCall<T>> GetAsync<T>(string url) =>
         SendAsync<T>(HttpMethod.Get, url, null, authenticate: true, storeAuth: false);
 
+    /// <summary>
+    /// Sends an unauthenticated GET request and deserializes the JSON response as <typeparamref name="T"/>.
+    /// </summary>
     public Task<ApiCall<T>> GetPublicAsync<T>(string url) =>
         SendAsync<T>(HttpMethod.Get, url, null, authenticate: false, storeAuth: false);
 
+    /// <summary>
+    /// Sends an authenticated POST request with a JSON payload.
+    /// </summary>
     public Task<ApiCall<T>> PostAsync<T>(string url, object body) =>
         SendAsync<T>(HttpMethod.Post, url, body, authenticate: true, storeAuth: false);
 
+    /// <summary>
+    /// Sends an authenticated PUT request with a JSON payload.
+    /// </summary>
     public Task<ApiCall<T>> PutAsync<T>(string url, object body) =>
         SendAsync<T>(HttpMethod.Put, url, body, authenticate: true, storeAuth: false);
 
+    /// <summary>
+    /// Sends an authenticated PATCH request with a JSON payload.
+    /// </summary>
     public Task<ApiCall<T>> PatchAsync<T>(string url, object body) =>
         SendAsync<T>(HttpMethod.Patch, url, body, authenticate: true, storeAuth: false);
 
+    /// <summary>
+    /// Uploads a CSV file as multipart form-data for validation preview or final import.
+    /// </summary>
     public async Task<ApiCall<ImportResultVm>> ImportAsync(string url, IFormFile file, bool preview)
     {
+        // Buffer the uploaded stream into memory so it can be retried if a 401 token refresh occurs.
         await using var buffer = new MemoryStream();
         await file.CopyToAsync(buffer);
         var content = new MultipartFormDataContent();
@@ -73,6 +107,9 @@ public class MdmsApi
         return await SendAsync<ImportResultVm>(HttpMethod.Post, path, content, authenticate: true, storeAuth: false);
     }
 
+    /// <summary>
+    /// Downloads a binary file (such as a PDF bill or CSV export) from the API, refreshing the token once if needed.
+    /// </summary>
     public async Task<DownloadedFile> DownloadAsync(string url)
     {
         HttpResponseMessage response;
@@ -84,6 +121,8 @@ public class MdmsApi
         {
             return new DownloadedFile { Ok = false, Error = "The MDMS API is not reachable. Start the backend on http://localhost:5178." };
         }
+
+        // Retry once if the access token was rejected and a refresh succeeds.
         if (response.StatusCode == HttpStatusCode.Unauthorized && await TryRefreshAsync())
         {
             response.Dispose();
@@ -105,6 +144,9 @@ public class MdmsApi
         return new DownloadedFile { Ok = true, Bytes = data, ContentType = type, FileName = name };
     }
 
+    /// <summary>
+    /// Executes an API request, handles token refresh and error parsing, and optionally persists login session data.
+    /// </summary>
     private async Task<ApiCall<T>> SendAsync<T>(HttpMethod method, string url, object? body, bool authenticate, bool storeAuth)
     {
         HttpResponseMessage response;
@@ -116,6 +158,8 @@ public class MdmsApi
         {
             return ApiCall<T>.Fail(0, "The MDMS API is not reachable. Start the backend on http://localhost:5178.");
         }
+
+        // Retry authenticated requests once on 401 when the refresh cookie yields a new access token.
         if (authenticate && response.StatusCode == HttpStatusCode.Unauthorized && await TryRefreshAsync())
         {
             response.Dispose();
@@ -154,6 +198,9 @@ public class MdmsApi
         return ApiCall<T>.Success(data, status);
     }
 
+    /// <summary>
+    /// Builds and sends the underlying <see cref="HttpRequestMessage"/>, attaching bearer and refresh-cookie auth when required.
+    /// </summary>
     private async Task<HttpResponseMessage> SendRawAsync(HttpMethod method, string url, object? body, bool authenticate)
     {
         var client = _factory.CreateClient("mdms");
@@ -179,6 +226,7 @@ public class MdmsApi
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             }
 
+            // Forward the stored refresh token cookie so the API can validate/rotate sessions if needed.
             var refresh = session?.GetString(SessionKeys.RefreshToken);
             if (!string.IsNullOrEmpty(refresh))
             {
@@ -189,6 +237,9 @@ public class MdmsApi
         return await client.SendAsync(request);
     }
 
+    /// <summary>
+    /// Proactively refreshes the access token when it is within 20 seconds of expiration.
+    /// </summary>
     private async Task EnsureFreshAccessTokenAsync()
     {
         var session = _http.HttpContext?.Session;
@@ -204,6 +255,9 @@ public class MdmsApi
         }
     }
 
+    /// <summary>
+    /// Calls the token refresh endpoint using the session-stored refresh cookie and updates the access token.
+    /// </summary>
     private async Task<bool> TryRefreshAsync()
     {
         var session = _http.HttpContext?.Session;
@@ -222,6 +276,7 @@ public class MdmsApi
         if (!response.IsSuccessStatusCode)
         {
             response.Dispose();
+            // Clear the stale session so RequireSessionFilter forces a fresh sign-in.
             session?.Clear();
             return false;
         }
@@ -239,6 +294,9 @@ public class MdmsApi
         return true;
     }
 
+    /// <summary>
+    /// Persists the authenticated user's tokens, role, identity, and zone context into ASP.NET Core session.
+    /// </summary>
     private void StoreSession(AuthResponseVm auth)
     {
         var session = _http.HttpContext?.Session;
@@ -257,6 +315,9 @@ public class MdmsApi
         session.SetString(SessionKeys.ZoneName, auth.User.ZoneName ?? string.Empty);
     }
 
+    /// <summary>
+    /// Extracts the <c>refreshToken</c> value from <c>Set-Cookie</c> response headers and stores it in session.
+    /// </summary>
     private void CaptureRefreshCookie(HttpResponseMessage response)
     {
         if (!response.Headers.TryGetValues("Set-Cookie", out var cookies))
@@ -272,11 +333,15 @@ public class MdmsApi
                 continue;
             }
 
+            // Take only the cookie value before any attribute delimiters (e.g., '; HttpOnly').
             var value = cookie.Split(';')[0][prefix.Length..];
             _http.HttpContext?.Session.SetString(SessionKeys.RefreshToken, Uri.UnescapeDataString(value));
         }
     }
 
+    /// <summary>
+    /// Extracts a human-readable error message from a failed API response body or HTTP status code.
+    /// </summary>
     private static async Task<string> ReadErrorAsync(HttpResponseMessage response)
     {
         var text = await response.Content.ReadAsStringAsync();

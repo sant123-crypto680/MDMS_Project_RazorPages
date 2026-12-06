@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Enterprise.Meters;
 
+/// <summary>
+/// Lists paginated meters across all zones with filtering and CSV export for Enterprise Admins.
+/// </summary>
 [AuthorizeRole("enterprise")]
 public class IndexModel : AppPageModel
 {
@@ -14,6 +17,9 @@ public class IndexModel : AppPageModel
     public string? Error { get; set; }
     public PagerVm Pager { get; set; } = new();
 
+    /// <summary>
+    /// Loads zones for the filter dropdown and a paginated list of meters filtered by zone and status.
+    /// </summary>
     public async Task OnGetAsync(string? zoneId, string? state, int p = 1)
     {
         ZoneFilter = zoneId;
@@ -31,6 +37,7 @@ public class IndexModel : AppPageModel
         }
 
         Meters = result.Data.Items;
+        // Preserve active zone and status filters in pagination links.
         Pager = new PagerVm
         {
             Page = result.Data.Page,
@@ -42,6 +49,9 @@ public class IndexModel : AppPageModel
         };
     }
 
+    /// <summary>
+    /// Exports meters matching the current status and zone filters as a CSV download.
+    /// </summary>
     public async Task<IActionResult> OnGetExportAsync(string? state, string? zoneId)
     {
         var url = "api/Exports/meters?";

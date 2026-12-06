@@ -3,6 +3,9 @@ using MDMS_Project_RazorPages.Security;
 
 namespace MDMS_Project_RazorPages.Pages.EndUser;
 
+/// <summary>
+/// Loads the end-user dashboard summary and consumption comparison chart.
+/// </summary>
 [AuthorizeRole("end_user", "zone_admin", "enterprise")]
 public class DashboardModel : AppPageModel
 {
@@ -10,6 +13,9 @@ public class DashboardModel : AppPageModel
     public string? Error { get; set; }
     public string ChartJson { get; set; } = "";
 
+    /// <summary>
+    /// Fetches the end-user dashboard summary for the current session user and builds the usage trend chart.
+    /// </summary>
     public async Task OnGetAsync()
     {
         var result = await Api.GetAsync<EndUserDashboardVm>("api/Dashboard/end-user/" + Uri.EscapeDataString(UserId));

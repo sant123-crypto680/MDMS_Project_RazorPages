@@ -3,6 +3,9 @@ using MDMS_Project_RazorPages.Security;
 
 namespace MDMS_Project_RazorPages.Pages.Enterprise;
 
+/// <summary>
+/// Loads the enterprise-wide KPI dashboard and zone consumption bar chart.
+/// </summary>
 [AuthorizeRole("enterprise")]
 public class DashboardModel : AppPageModel
 {
@@ -10,6 +13,9 @@ public class DashboardModel : AppPageModel
     public string? Error { get; set; }
     public string ChartJson { get; set; } = "";
 
+    /// <summary>
+    /// Fetches enterprise-wide KPIs and zone performance data, serializing consumption totals into a bar chart.
+    /// </summary>
     public async Task OnGetAsync()
     {
         var result = await Api.GetAsync<EnterpriseDashboardVm>("api/Dashboard/enterprise");

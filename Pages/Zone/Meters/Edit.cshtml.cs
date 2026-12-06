@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Zone.Meters;
 
+/// <summary>
+/// Creates or updates a smart meter assigned to a customer and zone (uses [FromRoute] id to distinguish create vs. edit).
+/// </summary>
 [AuthorizeRole("zone_admin", "enterprise")]
 public class EditModel : AppPageModel
 {
@@ -18,11 +21,15 @@ public class EditModel : AppPageModel
     [BindProperty] public string Id { get; set; } = string.Empty;
     [BindProperty] public string OwnerId { get; set; } = string.Empty;
     [BindProperty] public string TariffId { get; set; } = "TRF-RES";
+    // Bind the "ZoneId" form field to ZoneIdValue so it does not collide with AppPageModel.ZoneId.
     [BindProperty(Name = "ZoneId")] public string ZoneIdValue { get; set; } = string.Empty;
     [BindProperty] public string? Address { get; set; }
     [BindProperty] public string Status { get; set; } = "Active";
     [BindProperty] public bool IsPrimary { get; set; }
 
+    /// <summary>
+    /// Loads lookup lists and either initializes a new meter ID or fetches an existing meter for editing.
+    /// </summary>
     public async Task<IActionResult> OnGetAsync(string? id)
     {
         await LoadLookupsAsync();
@@ -51,11 +58,16 @@ public class EditModel : AppPageModel
         return Page();
     }
 
+    /// <summary>
+    /// Creates a new meter or updates an existing meter based on the route <paramref name="id"/>.
+    /// </summary>
     public async Task<IActionResult> OnPostAsync([FromRoute] string? id)
     {
         await LoadLookupsAsync();
+        // Use the route parameter rather than form-bound Id to determine create vs. edit mode.
         ExistingId = id;
         var tariff = Tariffs.FirstOrDefault(t => t.Id == TariffId);
+        // Zone admins cannot reassign meters outside their own session zone.
         var zoneId = Role == "zone_admin" ? ZoneIdSession() : ZoneIdValue;
         var zoneName = Zones.FirstOrDefault(z => z.Id == zoneId)?.Name ?? ZoneName;
         var owner = Customers.FirstOrDefault(c => c.Id == OwnerId);
@@ -86,6 +98,7 @@ public class EditModel : AppPageModel
             return RedirectToPage("Index");
         }
 
+        // Reload existing meter before PUT to preserve reading telemetry fields not present on the form.
         var current = await Api.GetAsync<MeterVm>("api/Meters/" + Uri.EscapeDataString(id));
         if (!current.Ok || current.Data == null)
         {
@@ -114,8 +127,14 @@ public class EditModel : AppPageModel
         return RedirectToPage("Index");
     }
 
+    /// <summary>
+    /// Reads the signed-in user's assigned zone ID from session.
+    /// </summary>
     private string ZoneIdSession() => HttpContext.Session.GetString(Services.SessionKeys.ZoneId) ?? "";
 
+    /// <summary>
+    /// Loads customer, tariff, and (for enterprise admins) zone lookup lists for form dropdowns.
+    /// </summary>
     private async Task LoadLookupsAsync()
     {
         var usersUrl = "api/Users?role=end_user&page=1&pageSize=100";

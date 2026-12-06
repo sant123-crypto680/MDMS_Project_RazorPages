@@ -3,6 +3,9 @@ using MDMS_Project_RazorPages.Security;
 
 namespace MDMS_Project_RazorPages.Pages.Zone;
 
+/// <summary>
+/// Loads the zone-level dashboard KPIs and consumption trend chart.
+/// </summary>
 [AuthorizeRole("zone_admin", "enterprise")]
 public class DashboardModel : AppPageModel
 {
@@ -10,6 +13,9 @@ public class DashboardModel : AppPageModel
     public string? Error { get; set; }
     public string ChartJson { get; set; } = "";
 
+    /// <summary>
+    /// Loads zone KPIs and consumption trend data for the user's assigned zone (defaulting to <c>ZN-001</c> for enterprise admins).
+    /// </summary>
     public async Task OnGetAsync()
     {
         if (string.IsNullOrEmpty(ZoneId) && Role == "zone_admin")
@@ -18,6 +24,7 @@ public class DashboardModel : AppPageModel
             return;
         }
 
+        // Enterprise admins may have no ZoneId in session; default to ZN-001 when previewing the zone dashboard.
         var id = string.IsNullOrEmpty(ZoneId) ? "ZN-001" : ZoneId;
         var result = await Api.GetAsync<ZoneDashboardVm>("api/Dashboard/zone/" + Uri.EscapeDataString(id));
         if (!result.Ok)

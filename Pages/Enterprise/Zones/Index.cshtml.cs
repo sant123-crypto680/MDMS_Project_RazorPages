@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Enterprise.Zones;
 
+/// <summary>
+/// Lists paginated zones and handles zone status updates for Enterprise Admins.
+/// </summary>
 [AuthorizeRole("enterprise")]
 public class IndexModel : AppPageModel
 {
@@ -13,6 +16,9 @@ public class IndexModel : AppPageModel
     public string? Error { get; set; }
     public PagerVm Pager { get; set; } = new();
 
+    /// <summary>
+    /// Loads a paginated list of zones filtered by search query and status.
+    /// </summary>
     public async Task OnGetAsync(string? q, string? state, int p = 1)
     {
         Query = q;
@@ -28,6 +34,7 @@ public class IndexModel : AppPageModel
         }
 
         Zones = result.Data.Items;
+        // Preserve active search and status filters in pagination links.
         Pager = new PagerVm
         {
             Page = result.Data.Page,
@@ -39,6 +46,9 @@ public class IndexModel : AppPageModel
         };
     }
 
+    /// <summary>
+    /// Updates a zone's active/inactive status via PATCH and redirects back to the list.
+    /// </summary>
     public async Task<IActionResult> OnPostStatusAsync(string id, string status)
     {
         var result = await Api.PatchAsync<MessageVm>("api/Zones/" + Uri.EscapeDataString(id) + "/status", new { status });

@@ -1,5 +1,8 @@
 namespace MDMS_Project_RazorPages.Models;
 
+/// <summary>
+/// Represents the outcome wrapper and status metadata returned by MDMS API calls.
+/// </summary>
 public class ApiCall<T>
 {
     public bool Ok { get; init; }
@@ -7,16 +10,28 @@ public class ApiCall<T>
     public string? Error { get; init; }
     public T? Data { get; init; }
 
+    /// <summary>
+    /// Creates a successful <see cref="ApiCall{T}"/> result with the deserialized payload and HTTP status code.
+    /// </summary>
     public static ApiCall<T> Success(T? data, int status) => new() { Ok = true, Status = status, Data = data };
+
+    /// <summary>
+    /// Creates a failed <see cref="ApiCall{T}"/> result with the HTTP status code and error message.
+    /// </summary>
     public static ApiCall<T> Fail(int status, string error) => new() { Ok = false, Status = status, Error = error };
 }
 
+/// <summary>
+/// Represents a paginated API response slice and total page calculation.
+/// </summary>
 public class PagedResult<T>
 {
     public int Page { get; set; }
     public int PageSize { get; set; }
     public int TotalCount { get; set; }
     public List<T> Items { get; set; } = new();
+
+    // Guard against division by zero when PageSize is unset or non-positive.
     public int TotalPages => PageSize <= 0 ? 0 : (int)Math.Ceiling(TotalCount / (double)PageSize);
 }
 

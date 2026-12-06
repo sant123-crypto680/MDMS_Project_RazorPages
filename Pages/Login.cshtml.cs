@@ -5,10 +5,16 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace MDMS_Project_RazorPages.Pages;
 
+/// <summary>
+/// Handles user sign-in via the MDMS API and redirects authenticated users to the dashboard.
+/// </summary>
 public class LoginModel : PageModel
 {
     private readonly MdmsApi _api;
 
+    /// <summary>
+    /// Initializes the login page model with the MDMS API client.
+    /// </summary>
     public LoginModel(MdmsApi api)
     {
         _api = api;
@@ -22,6 +28,9 @@ public class LoginModel : PageModel
 
     public string? Error { get; set; }
 
+    /// <summary>
+    /// Renders the sign-in form or redirects already-authenticated users to the dashboard.
+    /// </summary>
     public IActionResult OnGet()
     {
         if (!string.IsNullOrEmpty(HttpContext.Session.GetString(SessionKeys.AccessToken)))
@@ -32,6 +41,9 @@ public class LoginModel : PageModel
         return Page();
     }
 
+    /// <summary>
+    /// Submits credentials to the API, populates the session on success, and redirects to <c>/Index</c>.
+    /// </summary>
     public async Task<IActionResult> OnPostAsync()
     {
         var result = await _api.LoginAsync(Email, Password);

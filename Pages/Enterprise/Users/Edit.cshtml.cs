@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Enterprise.Users;
 
+/// <summary>
+/// Creates new zone admin accounts or updates existing users for Enterprise Admins.
+/// </summary>
 [AuthorizeRole("enterprise")]
 public class EditModel : AppPageModel
 {
@@ -19,11 +22,15 @@ public class EditModel : AppPageModel
     [BindProperty] public string? ZoneIdValue { get; set; }
     [BindProperty] public string Status { get; set; } = "Active";
 
+    /// <summary>
+    /// Initializes create mode with a generated user ID or loads an existing user for editing.
+    /// </summary>
     public async Task OnGetAsync(string? id)
     {
         await LoadZonesAsync();
         if (string.IsNullOrEmpty(id))
         {
+            // Generate a prefixed ID for newly created zone admin accounts.
             Id = "USR-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
             RoleName = "zone_admin";
             return;
@@ -46,6 +53,9 @@ public class EditModel : AppPageModel
         Status = user.Data.Status;
     }
 
+    /// <summary>
+    /// Creates a new zone admin account or updates an existing user based on the route <paramref name="id"/>.
+    /// </summary>
     public async Task<IActionResult> OnPostAsync(string? id)
     {
         await LoadZonesAsync();
@@ -53,6 +63,7 @@ public class EditModel : AppPageModel
         var zone = Zones.FirstOrDefault(z => z.Id == ZoneIdValue);
         if (IsNew)
         {
+            // Enterprise user creation is restricted to zone_admin accounts with a default backend password.
             var created = await Api.PostAsync<UserVm>("api/Users", new UserVm
             {
                 Id = Id,
@@ -75,6 +86,7 @@ public class EditModel : AppPageModel
             return RedirectToPage("Index");
         }
 
+        // Reload the existing record before PUT so fields not present on the form (e.g., JoinedOn) are preserved.
         var current = await Api.GetAsync<UserVm>("api/Users/" + Uri.EscapeDataString(id!));
         if (!current.Ok || current.Data == null)
         {
@@ -101,6 +113,9 @@ public class EditModel : AppPageModel
         return RedirectToPage("Index");
     }
 
+    /// <summary>
+    /// Loads available zones for the zone assignment dropdown.
+    /// </summary>
     private async Task LoadZonesAsync()
     {
         var zones = await Api.GetAsync<List<ZoneVm>>("api/Zones");

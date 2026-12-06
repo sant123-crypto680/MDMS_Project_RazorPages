@@ -3,6 +3,9 @@ using MDMS_Project_RazorPages.Security;
 
 namespace MDMS_Project_RazorPages.Pages.EndUser;
 
+/// <summary>
+/// Displays consumption charts and meter reading history for an end user's meters.
+/// </summary>
 [AuthorizeRole("end_user", "zone_admin", "enterprise")]
 public class ConsumptionModel : AppPageModel
 {
@@ -14,11 +17,15 @@ public class ConsumptionModel : AppPageModel
     public string? Error { get; set; }
     public string ChartJson { get; set; } = "";
 
+    /// <summary>
+    /// Loads the user's meters, period-over-period consumption chart series, and recent readings for the selected meter.
+    /// </summary>
     public async Task OnGetAsync(string? range, string? meterId)
     {
         Range = string.IsNullOrWhiteSpace(range) ? "month" : range;
         var meters = await Api.GetAsync<PagedResult<MeterVm>>("api/Meters?page=1&pageSize=50");
         Meters = meters.Data?.Items ?? new();
+        // Default to the first available meter when no meterId is supplied in the query string.
         MeterId = string.IsNullOrWhiteSpace(meterId) ? Meters.FirstOrDefault()?.Id : meterId;
 
         var series = await Api.GetAsync<List<ConsumptionSeriesVm>>(

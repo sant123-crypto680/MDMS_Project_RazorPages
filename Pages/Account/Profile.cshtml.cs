@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Account;
 
+/// <summary>
+/// Manages the signed-in user's profile details, notification preferences, and password updates.
+/// </summary>
 public class ProfileModel : AppPageModel
 {
     public ProfileVm? Profile { get; set; }
@@ -32,8 +35,14 @@ public class ProfileModel : AppPageModel
     [BindProperty]
     public string ConfirmPassword { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Loads the signed-in user's profile and notification preferences on initial GET.
+    /// </summary>
     public async Task OnGetAsync() => await LoadAsync();
 
+    /// <summary>
+    /// Updates the user's profile details and JSON notification preferences, syncing the display name in session.
+    /// </summary>
     public async Task<IActionResult> OnPostProfileAsync()
     {
         var prefs = JsonSerializer.Serialize(new { email = EmailAlerts, sms = SmsAlerts });
@@ -52,11 +61,15 @@ public class ProfileModel : AppPageModel
             return Page();
         }
 
+        // Keep the header greeting in sync without requiring a fresh login.
         HttpContext.Session.SetString(Services.SessionKeys.Name, Name);
         Success("Profile saved.");
         return RedirectToPage();
     }
 
+    /// <summary>
+    /// Validates password constraints locally and submits a password change request to the API.
+    /// </summary>
     public async Task<IActionResult> OnPostPasswordAsync()
     {
         if (NewPassword.Length < 5)
@@ -90,6 +103,9 @@ public class ProfileModel : AppPageModel
         return RedirectToPage();
     }
 
+    /// <summary>
+    /// Fetches the current profile from the API and populates bound form properties.
+    /// </summary>
     private async Task LoadAsync()
     {
         var result = await Api.GetAsync<ProfileVm>("api/Settings/profile");
@@ -113,6 +129,7 @@ public class ProfileModel : AppPageModel
             }
             catch (JsonException)
             {
+                // Fall back to default email alerts enabled if legacy preferences are not valid JSON.
                 EmailAlerts = true;
             }
         }

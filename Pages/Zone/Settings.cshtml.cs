@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Zone;
 
+/// <summary>
+/// Views and updates zone-level configuration settings.
+/// </summary>
 [AuthorizeRole("zone_admin", "enterprise")]
 public class SettingsModel : AppPageModel
 {
@@ -12,8 +15,14 @@ public class SettingsModel : AppPageModel
 
     public string? Error { get; set; }
 
+    /// <summary>
+    /// Loads threshold and notification settings for the current zone.
+    /// </summary>
     public async Task OnGetAsync() => await LoadAsync();
 
+    /// <summary>
+    /// Persists updated zone alert thresholds and notification channels via PUT.
+    /// </summary>
     public async Task<IActionResult> OnPostAsync()
     {
         if (Settings == null || string.IsNullOrEmpty(Settings.Id))
@@ -33,6 +42,9 @@ public class SettingsModel : AppPageModel
         return RedirectToPage();
     }
 
+    /// <summary>
+    /// Fetches zone settings from the API, matching the session <c>ZoneId</c> for zone admins.
+    /// </summary>
     private async Task LoadAsync()
     {
         var url = "api/ZoneSettings";
@@ -45,6 +57,7 @@ public class SettingsModel : AppPageModel
         }
 
         Settings = result.Data?.FirstOrDefault();
+        // Ensure a zone_admin edits only their own zone's record even if the API returns multiple entries.
         if (Role == "zone_admin" && Settings != null && Settings.ZoneId != ZoneId)
         {
             Settings = result.Data?.FirstOrDefault(s => s.ZoneId == ZoneId);

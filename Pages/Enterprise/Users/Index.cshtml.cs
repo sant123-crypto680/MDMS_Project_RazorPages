@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Enterprise.Users;
 
+/// <summary>
+/// Lists, filters, and manages user accounts and status statistics for Enterprise Admins.
+/// </summary>
 [AuthorizeRole("enterprise")]
 public class IndexModel : AppPageModel
 {
@@ -18,6 +21,9 @@ public class IndexModel : AppPageModel
     public string CurrentUserId => UserId;
     public PagerVm Pager { get; set; } = new();
 
+    /// <summary>
+    /// Loads zones, user status statistics for the doughnut chart, and paginated filtered user accounts.
+    /// </summary>
     public async Task OnGetAsync(string? q, string? role, string? zoneId, string? state, int p = 1)
     {
         Query = q;
@@ -61,6 +67,7 @@ public class IndexModel : AppPageModel
         }
 
         Users = result.Data.Items;
+        // Preserve non-empty filter parameters in pagination links.
         Pager = new PagerVm
         {
             Page = result.Data.Page,
@@ -77,6 +84,9 @@ public class IndexModel : AppPageModel
         };
     }
 
+    /// <summary>
+    /// Bulk-deactivates the selected user accounts and redirects back to the user list.
+    /// </summary>
     public async Task<IActionResult> OnPostBulkAsync(string[]? ids)
     {
         if (ids == null || ids.Length == 0)

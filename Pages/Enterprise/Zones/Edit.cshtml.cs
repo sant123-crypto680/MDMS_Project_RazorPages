@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Enterprise.Zones;
 
+/// <summary>
+/// Creates or updates a geographic/operational zone for Enterprise Admins (uses [FromRoute] id to distinguish create vs. edit).
+/// </summary>
 [AuthorizeRole("enterprise")]
 public class EditModel : AppPageModel
 {
@@ -23,6 +26,9 @@ public class EditModel : AppPageModel
     [BindProperty] public double? Longitude { get; set; }
     [BindProperty] public string Status { get; set; } = "Active";
 
+    /// <summary>
+    /// Generates a new zone ID in create mode or loads an existing zone and its meters/customers for editing.
+    /// </summary>
     public async Task OnGetAsync(string? id)
     {
         if (string.IsNullOrEmpty(id))
@@ -34,8 +40,12 @@ public class EditModel : AppPageModel
         await LoadAsync(id);
     }
 
+    /// <summary>
+    /// Creates a new zone or updates an existing zone based on the route <paramref name="id"/> parameter.
+    /// </summary>
     public async Task<IActionResult> OnPostAsync([FromRoute] string? id)
     {
+        // Bind id explicitly from the route so the form-bound Id property does not mask create vs. edit mode.
         IsNew = string.IsNullOrEmpty(id);
         if (IsNew)
         {
@@ -63,6 +73,7 @@ public class EditModel : AppPageModel
             return RedirectToPage("Index");
         }
 
+        // Reload existing zone before PUT to preserve server-managed fields like CreatedAt and TotalMeters.
         var current = await Api.GetAsync<ZoneVm>("api/Zones/" + Uri.EscapeDataString(id!));
         if (!current.Ok || current.Data == null)
         {
@@ -91,6 +102,9 @@ public class EditModel : AppPageModel
         return RedirectToPage("Index");
     }
 
+    /// <summary>
+    /// Fetches zone details along with up to 20 associated meters and customers for display on the edit page.
+    /// </summary>
     private async Task LoadAsync(string id)
     {
         var zone = await Api.GetAsync<ZoneVm>("api/Zones/" + Uri.EscapeDataString(id));

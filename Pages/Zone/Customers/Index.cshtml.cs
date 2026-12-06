@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Zone.Customers;
 
+/// <summary>
+/// Lists paginated customers in a zone and supports single or bulk status updates.
+/// </summary>
 [AuthorizeRole("zone_admin", "enterprise")]
 public class IndexModel : AppPageModel
 {
@@ -13,6 +16,9 @@ public class IndexModel : AppPageModel
     public string? Error { get; set; }
     public PagerVm Pager { get; set; } = new();
 
+    /// <summary>
+    /// Loads a paginated list of end-user customers filtered by search query and status.
+    /// </summary>
     public async Task OnGetAsync(string? q, string? state, int p = 1)
     {
         Query = q;
@@ -28,6 +34,7 @@ public class IndexModel : AppPageModel
         }
 
         Customers = result.Data.Items;
+        // Preserve active search and status filters across pagination links.
         Pager = new PagerVm
         {
             Page = result.Data.Page,
@@ -39,6 +46,9 @@ public class IndexModel : AppPageModel
         };
     }
 
+    /// <summary>
+    /// Updates a single customer's status via PATCH and redirects back to the customer list.
+    /// </summary>
     public async Task<IActionResult> OnPostStatusAsync(string id, string status)
     {
         var result = await Api.PatchAsync<MessageVm>("api/Users/" + Uri.EscapeDataString(id) + "/status", new { status });
@@ -47,6 +57,9 @@ public class IndexModel : AppPageModel
         return RedirectToPage();
     }
 
+    /// <summary>
+    /// Bulk-deactivates the selected customers and redirects back to the list.
+    /// </summary>
     public async Task<IActionResult> OnPostBulkAsync(string[]? ids)
     {
         if (ids == null || ids.Length == 0)

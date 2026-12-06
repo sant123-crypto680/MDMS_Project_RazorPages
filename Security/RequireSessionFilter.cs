@@ -5,10 +5,19 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace MDMS_Project_RazorPages.Security;
 
+/// <summary>
+/// Razor Pages filter that enforces an authenticated session and checks <see cref="AuthorizeRoleAttribute"/> permissions.
+/// </summary>
 public sealed class RequireSessionFilter : IAsyncPageFilter
 {
+    /// <summary>
+    /// No-op hook executed after a Razor Page handler is selected.
+    /// </summary>
     public Task OnPageHandlerSelectionAsync(PageHandlerSelectedContext context) => Task.CompletedTask;
 
+    /// <summary>
+    /// Verifies an active session token and enforces any <see cref="AuthorizeRoleAttribute"/> on the target PageModel.
+    /// </summary>
     public async Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
     {
         var path = context.HttpContext.Request.Path.Value ?? string.Empty;
@@ -18,6 +27,7 @@ public sealed class RequireSessionFilter : IAsyncPageFilter
             return;
         }
 
+        // Redirect unauthenticated visitors to the login page when no access token is stored in session.
         var token = context.HttpContext.Session.GetString(SessionKeys.AccessToken);
         if (string.IsNullOrEmpty(token))
         {
@@ -25,6 +35,7 @@ public sealed class RequireSessionFilter : IAsyncPageFilter
             return;
         }
 
+        // Check whether the PageModel declares role restrictions and verify the session role matches.
         var role = context.HttpContext.Session.GetString(SessionKeys.Role) ?? string.Empty;
         var pageType = context.HandlerInstance?.GetType();
         var required = pageType?.GetCustomAttributes(typeof(AuthorizeRoleAttribute), true)
@@ -40,6 +51,9 @@ public sealed class RequireSessionFilter : IAsyncPageFilter
         await next();
     }
 
+    /// <summary>
+    /// Returns true for routes that can be accessed without an authenticated session.
+    /// </summary>
     private static bool IsPublic(string path)
     {
         return path.Equals("/Login", StringComparison.OrdinalIgnoreCase)

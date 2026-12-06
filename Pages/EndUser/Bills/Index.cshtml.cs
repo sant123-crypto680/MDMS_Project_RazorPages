@@ -3,6 +3,9 @@ using MDMS_Project_RazorPages.Security;
 
 namespace MDMS_Project_RazorPages.Pages.EndUser.Bills;
 
+/// <summary>
+/// Lists paginated bills for the current user with optional status filtering.
+/// </summary>
 [AuthorizeRole("end_user", "zone_admin", "enterprise")]
 public class IndexModel : AppPageModel
 {
@@ -11,6 +14,9 @@ public class IndexModel : AppPageModel
     public string? Error { get; set; }
     public PagerVm Pager { get; set; } = new();
 
+    /// <summary>
+    /// Loads a paginated list of bills for the current user and builds pagination links preserving the status filter.
+    /// </summary>
     public async Task OnGetAsync(string? state, int p = 1)
     {
         State = state;
@@ -24,6 +30,7 @@ public class IndexModel : AppPageModel
         }
 
         Bills = result.Data.Items;
+        // Preserve the selected bill status across page navigation links.
         Pager = new PagerVm
         {
             Page = result.Data.Page,

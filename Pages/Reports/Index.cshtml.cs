@@ -3,6 +3,9 @@ using MDMS_Project_RazorPages.Security;
 
 namespace MDMS_Project_RazorPages.Pages.Reports;
 
+/// <summary>
+/// Displays zone and monthly consumption reports with a bar chart summary.
+/// </summary>
 [AuthorizeRole("zone_admin", "enterprise")]
 public class IndexModel : AppPageModel
 {
@@ -14,10 +17,14 @@ public class IndexModel : AppPageModel
     public string? Error { get; set; }
     public string ChartJson { get; set; } = "";
 
+    /// <summary>
+    /// Loads consumption report rows filtered by zone and billing month and prepares the Chart.js bar payload.
+    /// </summary>
     public async Task OnGetAsync(string? zoneId, string? month)
     {
         ZoneIdFilter = zoneId;
         Month = month;
+        // Only enterprise admins can filter across multiple zones.
         if (Role == "enterprise")
         {
             var zones = await Api.GetAsync<List<ZoneVm>>("api/Zones");
