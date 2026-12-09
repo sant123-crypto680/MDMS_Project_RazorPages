@@ -6,7 +6,7 @@ namespace MDMS_Project_RazorPages.Pages.EndUser;
 /// <summary>
 /// Lists the smart meters assigned to the current end user.
 /// </summary>
-[AuthorizeRole("end_user", "zone_admin", "enterprise")]
+[AuthorizeRole("end_user")]
 public class MetersModel : AppPageModel
 {
     public List<MeterVm> Meters { get; set; } = new();

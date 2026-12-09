@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Globalization;
 using MDMS_Project_RazorPages.Services;
 
 namespace MDMS_Project_RazorPages;
@@ -11,7 +12,7 @@ public static class Ui
     /// <summary>
     /// Formats a decimal amount as Indian Rupees with two decimal places.
     /// </summary>
-    public static string Inr(decimal value) => "₹" + value.ToString("N2");
+    public static string Inr(decimal value) => "\u20B9" + value.ToString("N2", CultureInfo.GetCultureInfo("en-IN"));
 
     /// <summary>
     /// Formats a UTC or local <see cref="DateTime"/> in local time as <c>dd MMM yyyy</c>.
@@ -37,6 +38,16 @@ public static class Ui
             _ => "badge neutral"
         };
     }
+
+    /// <summary>Maps bulk command statuses to the colours used by the worker status tracker.</summary>
+    public static string CommandBadge(string? status) => (status ?? string.Empty).ToLowerInvariant() switch
+    {
+        "processing" => "badge info",
+        "succeeded" => "badge ok",
+        "failed" => "badge bad",
+        "pending" or "queued" => "badge neutral",
+        _ => "badge neutral"
+    };
 
     /// <summary>
     /// Serializes a Chart.js configuration object to camelCase JSON for client-side rendering.

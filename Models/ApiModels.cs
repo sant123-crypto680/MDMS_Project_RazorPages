@@ -133,6 +133,10 @@ public class BillVm
     public string BillingMonth { get; set; } = string.Empty;
     public DateTime GeneratedOn { get; set; }
     public DateTime DueDate { get; set; }
+    public double OpeningReading { get; set; }
+    public double ClosingReading { get; set; }
+    public double Consumption { get; set; }
+    public decimal TariffRate { get; set; }
     public double PreviousReading { get; set; }
     public double CurrentReading { get; set; }
     public double TotalUnits { get; set; }
@@ -142,6 +146,41 @@ public class BillVm
     public decimal Amount { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTime? PaidOn { get; set; }
+}
+
+public class PaymentTransactionVm
+{
+    public string Id { get; set; } = string.Empty;
+    public string BillId { get; set; } = string.Empty;
+    public string Reference { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Method { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public DateTime Timestamp { get; set; }
+}
+
+public class BulkCommandSummaryVm
+{
+    public string RequestId { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public string ZoneId { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+    public int TotalCommands { get; set; }
+    public Dictionary<string, int> StatusCounts { get; set; } = new();
+}
+
+public class MeterCommandVm
+{
+    public string Id { get; set; } = string.Empty;
+    public string RequestId { get; set; } = string.Empty;
+    public string MeterId { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string? Result { get; set; }
+    public string? Error { get; set; }
+    public int AttemptCount { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
 }
 
 public class BillDayVm
@@ -187,6 +226,10 @@ public class AlertVm
     public string Severity { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
+    public double? Consumption { get; set; }
+    public double? Threshold { get; set; }
+    public DateOnly? PeriodStart { get; set; }
+    public DateOnly? PeriodEnd { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

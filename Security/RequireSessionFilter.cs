@@ -44,11 +44,26 @@ public sealed class RequireSessionFilter : IAsyncPageFilter
 
         if (required != null && required.Roles.Length > 0 && !required.Roles.Contains(role))
         {
-            context.Result = new RedirectToPageResult("/AccessDenied");
+            await LogoutAndRedirectToLoginAsync(context);
             return;
         }
 
-        await next();
+        var executed = await next();
+        if (executed.Exception != null) return;
+
+        // Convert failed API authorization and lookup responses into the app's clean session pages.
+        if (context.HttpContext.Items.ContainsKey(MdmsApi.UnauthorizedItemKey))
+        {
+            await LogoutAndRedirectToLoginAsync(context);
+            executed.Result = new RedirectToPageResult("/Login");
+        }
+        else if (context.HttpContext.Items.ContainsKey(MdmsApi.ForbiddenItemKey))
+        {
+            await LogoutAndRedirectToLoginAsync(context);
+            executed.Result = new RedirectToPageResult("/Login");
+        }
+        else if (context.HttpContext.Items.ContainsKey(MdmsApi.NotFoundItemKey))
+            executed.Result = new RedirectToPageResult("/NotFound", new { code = 404 });
     }
 
     /// <summary>
@@ -59,5 +74,12 @@ public sealed class RequireSessionFilter : IAsyncPageFilter
         return path.Equals("/Login", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/Error", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/NotFound", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static async Task LogoutAndRedirectToLoginAsync(PageHandlerExecutingContext context)
+    {
+        var api = context.HttpContext.RequestServices.GetRequiredService<MdmsApi>();
+        await api.LogoutAsync();
+        context.Result = new RedirectToPageResult("/Login");
     }
 }

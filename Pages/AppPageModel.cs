@@ -11,6 +11,7 @@ public class AppPageModel : PageModel
 {
     // Resolve MdmsApi lazily from the current request scope so derived PageModels do not need boilerplate constructors.
     protected MdmsApi Api => HttpContext.RequestServices.GetRequiredService<MdmsApi>();
+    protected T FeatureApi<T>() where T : notnull => HttpContext.RequestServices.GetRequiredService<T>();
 
     public string Role => HttpContext.Session.GetString(SessionKeys.Role) ?? string.Empty;
     public string UserId => HttpContext.Session.GetString(SessionKeys.UserId) ?? string.Empty;

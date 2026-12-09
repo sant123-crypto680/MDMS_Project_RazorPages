@@ -15,6 +15,9 @@ public class ProfileModel : AppPageModel
     public string Name { get; set; } = string.Empty;
 
     [BindProperty]
+    public string Email { get; set; } = string.Empty;
+
+    [BindProperty]
     public string? Phone { get; set; }
 
     [BindProperty]
@@ -41,16 +44,21 @@ public class ProfileModel : AppPageModel
     public async Task OnGetAsync() => await LoadAsync();
 
     /// <summary>
-    /// Updates the user's profile details and JSON notification preferences, syncing the display name in session.
+    /// Updates notification preferences. Identity and contact details are managed by the utility administrator.
     /// </summary>
     public async Task<IActionResult> OnPostProfileAsync()
     {
+        if (string.IsNullOrWhiteSpace(Email))
+        {
+            Failure("Email is required.");
+            await LoadAsync();
+            return Page();
+        }
+
         var prefs = JsonSerializer.Serialize(new { email = EmailAlerts, sms = SmsAlerts });
         var result = await Api.PutAsync<MessageVm>("api/Settings/profile", new
         {
-            name = Name,
-            phone = Phone,
-            address = Address,
+            email = Email.Trim(),
             notificationPrefs = prefs
         });
 
@@ -61,9 +69,7 @@ public class ProfileModel : AppPageModel
             return Page();
         }
 
-        // Keep the header greeting in sync without requiring a fresh login.
-        HttpContext.Session.SetString(Services.SessionKeys.Name, Name);
-        Success("Profile saved.");
+        Success("Notification preferences saved.");
         return RedirectToPage();
     }
 
@@ -117,7 +123,16 @@ public class ProfileModel : AppPageModel
 
         Profile = result.Data;
         Name = Profile.Name;
-        Phone = Profile.Phone;
+        Email = Profile.Email;
+        if (!string.IsNullOrWhiteSpace(Profile.Phone))
+        {
+            var digits = new string(Profile.Phone.Where(char.IsDigit).ToArray());
+            Phone = digits.Length == 12 && digits.StartsWith("91", StringComparison.Ordinal)
+                ? digits[2..]
+                : digits.Length <= 10
+                    ? digits
+                    : null;
+        }
         Address = Profile.Address;
         if (!string.IsNullOrWhiteSpace(Profile.NotificationPrefs))
         {

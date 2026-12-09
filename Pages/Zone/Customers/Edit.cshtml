@@ -19,7 +19,7 @@
             </div>
             <div class="field"><label asp-for="Name">Name</label><input asp-for="Name" required /></div>
             <div class="field"><label asp-for="Email">Email</label><input asp-for="Email" type="email" required /></div>
-            <div class="field"><label asp-for="Phone">Phone</label><input asp-for="Phone" /></div>
+            <div class="field"><label asp-for="Phone">Phone</label><input asp-for="Phone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{0,10}" /><span asp-validation-for="Phone" class="field-validation"></span></div>
             <div class="field"><label asp-for="Address">Address</label><input asp-for="Address" /></div>
             <div class="field">
                 <label asp-for="Status">Status</label>

@@ -1,5 +1,6 @@
 @page "{id}"
 @model MDMS_Project_RazorPages.Pages.EndUser.Bills.DetailsModel
+@inject IWebHostEnvironment Host
 @if (Model.Error != null)
 {
     <div class="banner bad">@Model.Error</div>
@@ -19,13 +20,23 @@ else if (Model.Bill != null)
     </div>
     <div class="grid stats">
         <article class="card"><p class="stat-label">Amount</p><p class="stat-value">@Ui.Inr(bill.Amount)</p></article>
-        <article class="card"><p class="stat-label">Units</p><p class="stat-value">@bill.TotalUnits.ToString("N1")</p></article>
+        <article class="card"><p class="stat-label">Consumption</p><p class="stat-value">@bill.Consumption.ToString("N1")</p><p class="stat-hint">kWh</p></article>
         <article class="card"><p class="stat-label">Due</p><p class="stat-value" style="font-size:20px">@Ui.When(bill.DueDate)</p></article>
         <article class="card"><p class="stat-label">Status</p><p class="stat-value" style="font-size:20px"><span class="@Ui.Badge(bill.Status)">@bill.Status</span></p></article>
     </div>
+    @if (Model.PaymentResult != null)
+    {
+        var payment = Model.PaymentResult;
+        var paymentSucceeded = string.Equals(payment.Status, "Succeeded", StringComparison.OrdinalIgnoreCase);
+        <section class="payment-result @(paymentSucceeded ? "success" : "failure")" role="status">
+            <strong>@(paymentSucceeded ? "Payment successful" : "Payment failed")</strong>
+            <span>Reference @payment.Reference</span><span>@Ui.Inr(payment.Amount) · @payment.Method</span><span>@payment.Status · @payment.Timestamp.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+        </section>
+    }
     <section class="card" style="margin-top:14px">
         <h2>Charges</h2>
-        <p>Previous reading @bill.PreviousReading.ToString("N2") · current @bill.CurrentReading.ToString("N2")</p>
+        <p>Opening reading @bill.OpeningReading.ToString("N2") · closing reading @bill.ClosingReading.ToString("N2")</p>
+        <p>Tariff @Ui.Inr(bill.TariffRate) per kWh</p>
         <p>Energy @Ui.Inr(bill.EnergyCharge) · fixed @Ui.Inr(bill.FixedCharge) · tax @Ui.Inr(bill.TaxAmount)</p>
     </section>
     <section class="card" style="margin-top:14px">
@@ -54,4 +65,23 @@ else if (Model.Bill != null)
             </div>
         }
     </section>
+    @if (!string.Equals(bill.Status, "Paid", StringComparison.OrdinalIgnoreCase) && Model.Role == "end_user")
+    {
+        <section class="card payment-card" style="margin-top:14px">
+            <div class="section-kicker">SECURE DEMO CHECKOUT</div><h2>Pay this bill</h2>
+            <p class="note">This is a simulated payment. No card, bank, or UPI credentials are collected.</p>
+            <form method="post" asp-page-handler="Pay" asp-route-id="@bill.Id" class="payment-form">
+                <div class="field"><label asp-for="PaymentMethod">Payment method</label><select asp-for="PaymentMethod"><option value="UPI">UPI</option><option value="Card">Card</option><option value="NetBanking">Net banking</option></select></div>
+                @if (Host.IsDevelopment())
+                {
+                    <label class="simulate-option"><input asp-for="SimulateFailure" /> Simulate failure (demo)</label>
+                }
+                <button class="btn" type="submit">Record @Ui.Inr(bill.Amount) payment</button>
+            </form>
+        </section>
+    }
+    @if (Model.PaymentAttempts.Count > 0)
+    {
+        <section class="card" style="margin-top:14px"><h2>Payment attempts</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Reference</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>@foreach (var payment in Model.PaymentAttempts) { <tr><td>@payment.Timestamp.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td><td>@payment.Reference</td><td>@payment.Method</td><td>@Ui.Inr(payment.Amount)</td><td><span class="@Ui.Badge(payment.Status)">@payment.Status</span></td></tr> }</tbody></table></div></section>
+    }
 }

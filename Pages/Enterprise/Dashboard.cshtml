@@ -14,15 +14,15 @@ else if (Model.Data != null)
 {
     var data = Model.Data;
     <div class="grid stats">
-        <article class="card"><p class="stat-label">Zones</p><p class="stat-value">@data.TotalZones</p></article>
-        <article class="card"><p class="stat-label">Meters</p><p class="stat-value">@data.TotalMeters</p></article>
-        <article class="card"><p class="stat-label">Customers</p><p class="stat-value">@data.TotalCustomers</p></article>
-        <article class="card"><p class="stat-label">Critical alerts</p><p class="stat-value">@data.CriticalAlertsCount</p></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("zones")" /><div><p class="stat-label">Zones</p><p class="stat-value">@data.TotalZones</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("meters")" /><div><p class="stat-label">Meters</p><p class="stat-value">@data.TotalMeters</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("customers")" /><div><p class="stat-label">Customers</p><p class="stat-value">@data.TotalCustomers</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("alerts")" /><div><p class="stat-label">Critical alerts</p><p class="stat-value">@data.CriticalAlertsCount</p></div></article>
     </div>
     <div class="grid stats" style="margin-top:14px">
-        <article class="card"><p class="stat-label">Consumption</p><p class="stat-value">@data.TotalElectricityConsumptionKwh.ToString("N0")</p><p class="stat-hint">kWh</p></article>
-        <article class="card"><p class="stat-label">Revenue</p><p class="stat-value">@Ui.Inr(data.TotalRevenueInr)</p></article>
-        <article class="card"><p class="stat-label">Pending</p><p class="stat-value">@Ui.Inr(data.TotalPendingPaymentsInr)</p></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("consumption")" /><div><p class="stat-label">Consumption</p><p class="stat-value">@data.TotalElectricityConsumptionKwh.ToString("N0")</p><p class="stat-hint">kWh</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("revenue")" /><div><p class="stat-label">Revenue</p><p class="stat-value">@Ui.Inr(data.TotalRevenueInr)</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("pending")" /><div><p class="stat-label">Pending</p><p class="stat-value">@Ui.Inr(data.TotalPendingPaymentsInr)</p></div></article>
     </div>
     <div class="grid cards-2" style="margin-top:14px">
         <section class="card">

@@ -7,6 +7,42 @@
     var zone = session?.GetString(SessionKeys.ZoneName);
     var path = Http.HttpContext?.Request.Path.Value ?? "";
     string Active(string prefix) => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string SidebarIcon(string name)
+    {
+        var pathData = name switch
+        {
+            "overview" => "M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z",
+            "zones" => "m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
+            "map" => "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+            "users" => "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M20 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
+            "meters" => "M6 2h12v20H6z M9 6h6 M9 10h6 M9 14h6 M9 18h6",
+            "commands" => "M4 7h6v6H4z M14 4h6v6h-6z M14 14h6v6h-6z M4 17h6",
+            "bills" => "M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8",
+            "billing" => "M4 5h16v14H4z M4 9h16 M8 14h4 M16 14h1",
+            "reports" => "M3 3v18h18 M7 15v-4 M12 15V6 M17 15V9 M21 15V4",
+            "alerts" => "M12 3 2 21h20L12 3z M12 9v5 M12 17h.01",
+            "audit" => "M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 13h2l1 2 3-4h2",
+            "settings" => "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.7.49l-.06.06h-3.4l-.06-.08a1.7 1.7 0 0 0-1.7-.49l-.09.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 9.7 15l-.08-.05v-3.4l.08-.05a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.7-2.94.09.02a1.7 1.7 0 0 0 1.7-.49l.06-.06h3.4l.06.08a1.7 1.7 0 0 0 1.7.49l.09-.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.08.05v3.4z",
+            "dashboard" => "M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z",
+            "consumption" => "M3 3v18h18 M7 14l4-4 4 4 6-7",
+            "payments" => "M3 5h18v14H3z M3 10h18 M7 15h4",
+            "notifications" => "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4",
+            "profile" => "M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+            _ => "M4 4h16v16H4z"
+        };
+        return $"<svg class=\"nav-icon\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"{pathData}\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>";
+    }
+    string ActionIcon(string name)
+    {
+        var pathData = name switch
+        {
+            "alerts" => "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4",
+            "theme" => "M12 3v2 M12 19v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M3 12h2 M19 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
+            "logout" => "M10 17l5-5-5-5 M15 12H3 M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7",
+            _ => "M4 4h16v16H4z"
+        };
+        return $"<svg class=\"action-icon\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"{pathData}\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>";
+    }
     var roleText = role switch
     {
         "enterprise" => "Enterprise Admin",
@@ -37,37 +73,43 @@
         <nav class="nav">
             @if (role == "enterprise")
             {
-                <a class="@Active("/Enterprise/Dashboard")" asp-page="/Enterprise/Dashboard">Overview</a>
-                <a class="@Active("/Enterprise/Zones")" asp-page="/Enterprise/Zones/Index">Zones</a>
-                <a class="@Active("/Enterprise/Map")" asp-page="/Enterprise/Map">Map</a>
-                <a class="@Active("/Enterprise/Users")" asp-page="/Enterprise/Users/Index">Users &amp; roles</a>
-                <a class="@Active("/Enterprise/Meters")" asp-page="/Enterprise/Meters/Index">Meters</a>
-                <a class="@Active("/Reports")" asp-page="/Reports/Index">Reports</a>
-                <a class="@Active("/Enterprise/AuditLogs")" asp-page="/Enterprise/AuditLogs">Audit logs</a>
-                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">Alerts</a>
-                <a class="@Active("/Enterprise/Settings")" asp-page="/Enterprise/Settings">Settings</a>
+                <a class="@Active("/Enterprise/Dashboard")" asp-page="/Enterprise/Dashboard">@Html.Raw(SidebarIcon("overview"))<span>Overview</span></a>
+                <a class="@Active("/Enterprise/Zones")" asp-page="/Enterprise/Zones/Index">@Html.Raw(SidebarIcon("zones"))<span>Zones</span></a>
+                <a class="@Active("/Enterprise/Map")" asp-page="/Enterprise/Map">@Html.Raw(SidebarIcon("map"))<span>Map</span></a>
+                <a class="@Active("/Enterprise/Users")" asp-page="/Enterprise/Users/Index">@Html.Raw(SidebarIcon("users"))<span>Users &amp; roles</span></a>
+                <a class="@Active("/Enterprise/Meters")" asp-page="/Enterprise/Meters/Index">@Html.Raw(SidebarIcon("meters"))<span>Meters</span></a>
+                <a class="@Active("/Zone/Operations")" asp-page="/Zone/Operations" asp-fragment="commands">@Html.Raw(SidebarIcon("commands"))<span>Bulk commands</span></a>
+                <a class="@Active("/EndUser/Bills")" asp-page="/EndUser/Bills/Index">@Html.Raw(SidebarIcon("bills"))<span>Bills</span></a>
+                <a class="@Active("/Zone/Billing")" asp-page="/Zone/Billing">@Html.Raw(SidebarIcon("billing"))<span>Billing</span></a>
+                <a class="@Active("/Reports")" asp-page="/Reports/Index">@Html.Raw(SidebarIcon("reports"))<span>Reports</span></a>
+                <a class="@Active("/Enterprise/AuditLogs")" asp-page="/Enterprise/AuditLogs">@Html.Raw(SidebarIcon("audit"))<span>Audit logs</span></a>
+                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">@Html.Raw(SidebarIcon("alerts"))<span>Alerts</span></a>
+                <a class="@Active("/Enterprise/Settings")" asp-page="/Enterprise/Settings">@Html.Raw(SidebarIcon("settings"))<span>Settings</span></a>
             }
             else if (role == "zone_admin")
             {
-                <a class="@Active("/Zone/Dashboard")" asp-page="/Zone/Dashboard">Zone dashboard</a>
-                <a class="@Active("/Zone/Meters")" asp-page="/Zone/Meters/Index">Meters</a>
-                <a class="@Active("/Zone/Customers")" asp-page="/Zone/Customers/Index">Customers</a>
-                <a class="@Active("/Zone/Import")" asp-page="/Zone/Import">Import CSV</a>
-                <a class="@Active("/Reports")" asp-page="/Reports/Index">Reports</a>
-                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">Alerts</a>
-                <a class="@Active("/Zone/Settings")" asp-page="/Zone/Settings">Zone settings</a>
+                <a class="@Active("/Zone/Dashboard")" asp-page="/Zone/Dashboard">@Html.Raw(SidebarIcon("dashboard"))<span>Zone dashboard</span></a>
+                <a class="@Active("/Zone/Meters")" asp-page="/Zone/Meters/Index">@Html.Raw(SidebarIcon("meters"))<span>Meters</span></a>
+                <a class="@Active("/Zone/Operations")" asp-page="/Zone/Operations" asp-fragment="commands">@Html.Raw(SidebarIcon("commands"))<span>Bulk commands</span></a>
+                <a class="@Active("/EndUser/Bills")" asp-page="/EndUser/Bills/Index">@Html.Raw(SidebarIcon("bills"))<span>Bills</span></a>
+                <a class="@Active("/Zone/Billing")" asp-page="/Zone/Billing">@Html.Raw(SidebarIcon("billing"))<span>Billing</span></a>
+                <a class="@Active("/Zone/Customers")" asp-page="/Zone/Customers/Index">@Html.Raw(SidebarIcon("users"))<span>Customers</span></a>
+                <a class="@Active("/Zone/Import")" asp-page="/Zone/Import">@Html.Raw(SidebarIcon("audit"))<span>Import CSV</span></a>
+                <a class="@Active("/Reports")" asp-page="/Reports/Index">@Html.Raw(SidebarIcon("reports"))<span>Reports</span></a>
+                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">@Html.Raw(SidebarIcon("alerts"))<span>Alerts</span></a>
+                <a class="@Active("/Zone/Settings")" asp-page="/Zone/Settings">@Html.Raw(SidebarIcon("settings"))<span>Zone settings</span></a>
             }
             else
             {
-                <a class="@Active("/EndUser/Dashboard")" asp-page="/EndUser/Dashboard">Dashboard</a>
-                <a class="@Active("/EndUser/Meters")" asp-page="/EndUser/Meters">Meters</a>
-                <a class="@Active("/EndUser/Consumption")" asp-page="/EndUser/Consumption">Consumption</a>
-                <a class="@Active("/EndUser/Bills")" asp-page="/EndUser/Bills/Index">Bills</a>
-                <a class="@Active("/EndUser/Payments")" asp-page="/EndUser/Payments">Payments</a>
-                <a class="@Active("/EndUser/Notifications")" asp-page="/EndUser/Notifications">Notifications</a>
-                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">Alerts</a>
+                <a class="@Active("/EndUser/Dashboard")" asp-page="/EndUser/Dashboard">@Html.Raw(SidebarIcon("dashboard"))<span>Dashboard</span></a>
+                <a class="@Active("/EndUser/Meters")" asp-page="/EndUser/Meters">@Html.Raw(SidebarIcon("meters"))<span>Meters</span></a>
+                <a class="@Active("/EndUser/Consumption")" asp-page="/EndUser/Consumption">@Html.Raw(SidebarIcon("consumption"))<span>Consumption</span></a>
+                <a class="@Active("/EndUser/Bills")" asp-page="/EndUser/Bills/Index">@Html.Raw(SidebarIcon("bills"))<span>Bills</span></a>
+                <a class="@Active("/EndUser/Payments")" asp-page="/EndUser/Payments">@Html.Raw(SidebarIcon("payments"))<span>Payments</span></a>
+                <a class="@Active("/EndUser/Notifications")" asp-page="/EndUser/Notifications">@Html.Raw(SidebarIcon("notifications"))<span>Notifications</span></a>
+                <a class="@Active("/Alerts")" asp-page="/Alerts/Index">@Html.Raw(SidebarIcon("alerts"))<span>Alerts</span></a>
             }
-            <a class="@Active("/Account/Profile")" asp-page="/Account/Profile">Profile &amp; security</a>
+            <a class="@Active("/Account/Profile")" asp-page="/Account/Profile">@Html.Raw(SidebarIcon("profile"))<span>Profile &amp; security</span></a>
         </nav>
         <div class="side-user">
             <div class="avatar">@(name.Length > 0 ? name[0].ToString().ToUpper() : "U")</div>
@@ -82,13 +124,19 @@
             <button class="icon-btn menu-btn" id="menuBtn" type="button">Menu</button>
             <div></div>
             <div class="topbar-actions">
-                <a class="icon-btn bell" asp-page="/EndUser/Notifications" title="Notifications">
+                <a class="icon-btn bell" asp-page="/Alerts/Index" title="Alerts" aria-label="Open alerts">
+                    @Html.Raw(ActionIcon("alerts"))
                     Alerts
-                    @await Component.InvokeAsync("Unread")
                 </a>
-                <button class="icon-btn" id="themeBtn" type="button">Theme</button>
+                <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme">
+                    @Html.Raw(ActionIcon("theme"))
+                    Theme
+                </button>
                 <form method="post" asp-page="/Account/Logout">
-                    <button class="btn-ghost" type="submit">Logout</button>
+                    <button class="btn-ghost" type="submit">
+                        @Html.Raw(ActionIcon("logout"))
+                        Logout
+                    </button>
                 </form>
             </div>
         </header>

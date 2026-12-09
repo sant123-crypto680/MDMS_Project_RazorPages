@@ -18,10 +18,10 @@ else if (Model.Data != null)
 {
     var data = Model.Data;
     <div class="grid stats">
-        <article class="card"><p class="stat-label">Active meters</p><p class="stat-value">@data.MeterHealth.ActiveMeters</p><p class="stat-hint">@data.MeterHealth.TotalMeters total · @data.MeterHealth.HealthPercentage.ToString("N1")% healthy</p></article>
-        <article class="card"><p class="stat-label">Customers</p><p class="stat-value">@data.TotalCustomers</p><p class="stat-hint">Avg @data.AverageConsumptionPerCustomerKwh.ToString("N1") kWh</p></article>
-        <article class="card"><p class="stat-label">Consumption</p><p class="stat-value">@data.TotalPowerConsumptionKwh.ToString("N0")</p><p class="stat-hint">kWh billed in this zone</p></article>
-        <article class="card"><p class="stat-label">Pending alerts</p><p class="stat-value">@data.AlertsSummary.CriticalAlertsCount</p><p class="stat-hint">@data.AlertsSummary.TotalAlerts total alerts</p></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("meters")" /><div><p class="stat-label">Active meters</p><p class="stat-value">@data.MeterHealth.ActiveMeters</p><p class="stat-hint">@data.MeterHealth.TotalMeters total · @data.MeterHealth.HealthPercentage.ToString("N1")% healthy</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("customers")" /><div><p class="stat-label">Customers</p><p class="stat-value">@data.TotalCustomers</p><p class="stat-hint">Avg @data.AverageConsumptionPerCustomerKwh.ToString("N1") kWh</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("consumption")" /><div><p class="stat-label">Consumption</p><p class="stat-value">@data.TotalPowerConsumptionKwh.ToString("N0")</p><p class="stat-hint">kWh billed in this zone</p></div></article>
+        <article class="card stat-card"><partial name="_StatIcon" model="@("alerts")" /><div><p class="stat-label">Pending alerts</p><p class="stat-value">@data.AlertsSummary.CriticalAlertsCount</p><p class="stat-hint">@data.AlertsSummary.TotalAlerts total alerts</p></div></article>
     </div>
     <div class="grid cards-2" style="margin-top:14px">
         <section class="card">

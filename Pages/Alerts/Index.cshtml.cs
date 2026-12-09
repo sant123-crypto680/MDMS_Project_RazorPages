@@ -1,4 +1,6 @@
 using MDMS_Project_RazorPages.Models;
+using MDMS_Project_RazorPages.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS_Project_RazorPages.Pages.Alerts;
 
@@ -19,13 +21,8 @@ public class IndexModel : AppPageModel
     {
         Severity = severity;
         State = state;
-        var url = "api/Alerts?";
-        // Scope non-enterprise users to alerts in their assigned zone.
-        if (Role != "enterprise" && !string.IsNullOrEmpty(ZoneId))
-            url += "zoneId=" + Uri.EscapeDataString(ZoneId) + "&";
-        if (!string.IsNullOrWhiteSpace(severity)) url += "severity=" + Uri.EscapeDataString(severity) + "&";
-        if (!string.IsNullOrWhiteSpace(state)) url += "status=" + Uri.EscapeDataString(state);
-        var result = await Api.GetAsync<List<AlertVm>>(url.TrimEnd('&', '?'));
+        // The API applies the caller's role and zone scope from the bearer token.
+        var result = await FeatureApi<AlertApiClient>().GetAlertsAsync(severity, state);
         if (!result.Ok)
         {
             Error = result.Error;
@@ -33,5 +30,18 @@ public class IndexModel : AppPageModel
         }
 
         Alerts = result.Data ?? new();
+    }
+
+    public async Task<IActionResult> OnPostStatusAsync(string id, string status, string? severity, string? state)
+    {
+        if (Role == "end_user" || status is not ("Acknowledged" or "Resolved" or "Pending"))
+        {
+            Failure("This alert status change is not available for your account.");
+            return RedirectToPage(new { severity, state });
+        }
+        var result = await FeatureApi<AlertApiClient>().UpdateStatusAsync(id, status);
+        if (!result.Ok) Failure(result.Error);
+        else Success($"Alert marked {status.ToLowerInvariant()}.");
+        return RedirectToPage(new { severity, state });
     }
 }

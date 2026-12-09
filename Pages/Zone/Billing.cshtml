@@ -1,0 +1,67 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Zone.BillingModel
+<div class="page-head">
+    <div>
+        <span class="eyebrow">02 / BILLING</span>
+        <h1>Generate monthly bill</h1>
+        <p>@(Model.Role == "enterprise" ? "Generate bills for meters across the organisation using stored monthly readings." : "Generate bills for meters in your assigned zone using stored monthly readings.")</p>
+    </div>
+</div>
+<div class="grid cards-2">
+    <section class="card operation-card">
+        <h2>Bill details</h2>
+        <form method="post">
+            <div class="field">
+                <label for="meterId">Meter</label>
+                <select id="meterId" name="meterId" required>
+                    <option value="">Choose a meter</option>
+                    @foreach (var meter in Model.Meters)
+                    {
+                        <option value="@meter.Id" selected="@(Model.MeterId == meter.Id)">
+                            @meter.Id · @(meter.OwnerName ?? meter.OwnerId)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="billingMonth">Billing month</label>
+                <input id="billingMonth" type="month" name="billingMonth" value="@Model.BillingMonth" required />
+            </div>
+            <button class="btn" type="submit" disabled="@(Model.Meters.Count == 0)">Generate bill</button>
+        </form>
+        <div class="callout">Duplicate meter and month combinations are rejected by the billing service.</div>
+    </section>
+    <section class="card operation-card">
+        <div class="section-kicker">BILLING RULES</div>
+        <h2>Calculation details</h2>
+        <p class="note">The bill uses readings already stored before and during the selected month. The tariff is loaded from the backend configuration.</p>
+    </section>
+</div>
+<section class="card operation-card" style="margin-top:16px">
+    <h2>Recent bills</h2>
+    @if (Model.Bills.Count == 0)
+    {
+        <p class="empty">No generated bills to show yet.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Month</th><th>Meter</th><th>Customer</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var bill in Model.Bills)
+                {
+                    <tr>
+                        <td>@bill.BillingMonth</td>
+                        <td>@bill.MeterId</td>
+                        <td>@bill.UserId</td>
+                        <td>@Ui.Inr(bill.Amount)</td>
+                        <td><span class="@Ui.Badge(bill.Status)">@bill.Status</span></td>
+                        <td><a asp-page="/EndUser/Bills/Details" asp-route-id="@bill.Id">Details</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

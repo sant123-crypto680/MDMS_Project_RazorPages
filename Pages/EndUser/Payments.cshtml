@@ -3,14 +3,41 @@
 <div class="page-head">
     <div>
         <h1>My payments</h1>
-        <p>Payments already recorded against your bills.</p>
+        <p>Pay an unpaid or overdue bill and review all payment attempts on your account.</p>
     </div>
 </div>
 @if (Model.Error != null)
 {
     <div class="banner bad">@Model.Error</div>
 }
+<section class="card" style="margin-bottom:14px">
+    <h2>Bills to pay</h2>
+    @if (Model.PayableBills.Count == 0)
+    {
+        <p class="empty">You have no outstanding bills to pay.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Month</th><th>Meter</th><th>Due</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var bill in Model.PayableBills)
+                {
+                    <tr>
+                        <td>@bill.BillingMonth</td><td>@bill.MeterId</td><td>@Ui.When(bill.DueDate)</td><td>@Ui.Inr(bill.Amount)</td>
+                        <td><span class="@Ui.Badge(bill.Status)">@bill.Status</span></td>
+                        <td><a class="btn" asp-page="/EndUser/Bills/Details" asp-route-id="@bill.Id">Pay now</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
 <section class="card">
+    <h2>Payment activity</h2>
+    <p class="note">A reference identifies one simulated payment attempt. Retries get a new reference; it is not a bank transaction ID.</p>
     @if (Model.Payments.Count == 0)
     {
         <p class="empty">No payments are recorded for this account.</p>

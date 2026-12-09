@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MDMS_Project_RazorPages.Models;
 using MDMS_Project_RazorPages.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,8 @@ public class EditModel : AppPageModel
     [BindProperty] public string Id { get; set; } = string.Empty;
     [BindProperty] public string Name { get; set; } = string.Empty;
     [BindProperty] public string Email { get; set; } = string.Empty;
-    [BindProperty] public string? Phone { get; set; }
+    [BindProperty, RegularExpression("^[0-9]{0,10}$", ErrorMessage = "Phone number must contain digits only and be no longer than 10 digits.")]
+    public string? Phone { get; set; }
     [BindProperty] public string RoleName { get; set; } = "zone_admin";
     [BindProperty] public string? ZoneIdValue { get; set; }
     [BindProperty] public string Status { get; set; } = "Active";
@@ -60,6 +62,8 @@ public class EditModel : AppPageModel
     {
         await LoadZonesAsync();
         IsNew = string.IsNullOrEmpty(id);
+        if (!ModelState.IsValid)
+            return Page();
         var zone = Zones.FirstOrDefault(z => z.Id == ZoneIdValue);
         if (IsNew)
         {

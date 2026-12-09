@@ -6,7 +6,7 @@ namespace MDMS_Project_RazorPages.Pages.EndUser;
 /// <summary>
 /// Displays consumption charts and meter reading history for an end user's meters.
 /// </summary>
-[AuthorizeRole("end_user", "zone_admin", "enterprise")]
+[AuthorizeRole("end_user")]
 public class ConsumptionModel : AppPageModel
 {
     public string Range { get; set; } = "month";
