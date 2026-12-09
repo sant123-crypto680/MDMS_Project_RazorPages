@@ -87,7 +87,7 @@ public class EditModel : AppPageModel
             }
 
             Success("Zone admin created. Default password is 12345.");
-            return RedirectToPage("Index");
+            return Redirect("/Enterprise/Users");
         }
 
         // Reload the existing record before PUT so fields not present on the form (e.g., JoinedOn) are preserved.
@@ -114,7 +114,7 @@ public class EditModel : AppPageModel
         }
 
         Success("User updated.");
-        return RedirectToPage("Index");
+        return Redirect("/Enterprise/Users");
     }
 
     /// <summary>

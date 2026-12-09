@@ -1,3 +1,5 @@
+name: mdms_project_backend
+
 include:
   - path: ../MDMS_PRoject_Backend/docker-compose.yml
     env_file: ../MDMS_PRoject_Backend/.env

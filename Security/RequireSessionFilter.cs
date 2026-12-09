@@ -62,8 +62,9 @@ public sealed class RequireSessionFilter : IAsyncPageFilter
             await LogoutAndRedirectToLoginAsync(context);
             executed.Result = new RedirectToPageResult("/Login");
         }
-        else if (context.HttpContext.Items.ContainsKey(MdmsApi.NotFoundItemKey))
-            executed.Result = new RedirectToPageResult("/NotFound", new { code = 404 });
+        // API lookup failures are handled by the page model that made the request. A missing
+        // optional endpoint (for example, a dashboard statistic) must not turn an otherwise
+        // valid page navigation into a redirect to the global 404 page.
     }
 
     /// <summary>
