@@ -85,3 +85,4 @@ public class PaymentsModel : AppPageModel
         Payments = Payments.OrderByDescending(payment => payment.PaidOn).ToList();
     }
 }
+ 
