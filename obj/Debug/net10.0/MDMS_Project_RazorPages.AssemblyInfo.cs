@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MDMS_Project_RazorPages")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+89ab26ff12cfafbdf2feae767029f017e3fa1fc1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8a4e64ef16337d804ef97c10f58b3d93594b6f3a")]
 [assembly: System.Reflection.AssemblyProductAttribute("MDMS_Project_RazorPages")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MDMS_Project_RazorPages")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

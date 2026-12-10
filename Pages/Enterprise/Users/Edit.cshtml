@@ -3,7 +3,7 @@
 <div class="page-head">
     <div>
         <h1>@(Model.IsNew ? "Add zone admin" : "Edit " + Model.Name)</h1>
-        <p>Customer records are created from the zone admin area.</p>
+        <p>Create the zone admin first, then assign them while creating the zone. An unassigned zone admin can manage a zone after assignment.</p>
     </div>
 </div>
 @if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
@@ -13,7 +13,7 @@
             <div class="field"><label asp-for="Id">User ID</label>@if (Model.IsNew) { <input asp-for="Id" required /> } else { <input asp-for="Id" readonly /> }</div>
             <div class="field"><label asp-for="Name">Name</label><input asp-for="Name" required /></div>
             <div class="field"><label asp-for="Email">Email</label><input asp-for="Email" type="email" required /></div>
-            <div class="field"><label asp-for="Phone">Phone</label><input asp-for="Phone" /></div>
+            <div class="field"><label asp-for="Phone">Phone</label><input asp-for="Phone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{0,10}" /><span asp-validation-for="Phone" class="field-validation"></span></div>
             <div class="field">
                 <label asp-for="RoleName">Role</label>
                 @if (Model.IsNew)
@@ -30,9 +30,9 @@
                 }
             </div>
             <div class="field">
-                <label asp-for="ZoneIdValue">Zone</label>
+                <label asp-for="ZoneIdValue">Zone (optional until a zone is created)</label>
                 <select asp-for="ZoneIdValue">
-                    <option value="">None</option>
+                    <option value="">Unassigned — assign when creating a zone</option>
                     @foreach (var zone in Model.Zones)
                     {
                         <option value="@zone.Id">@zone.Name</option>

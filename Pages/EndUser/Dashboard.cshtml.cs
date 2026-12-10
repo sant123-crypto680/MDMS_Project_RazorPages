@@ -6,7 +6,7 @@ namespace MDMS_Project_RazorPages.Pages.EndUser;
 /// <summary>
 /// Loads the end-user dashboard summary and consumption comparison chart.
 /// </summary>
-[AuthorizeRole("end_user", "zone_admin", "enterprise")]
+[AuthorizeRole("end_user")]
 public class DashboardModel : AppPageModel
 {
     public EndUserDashboardVm? Data { get; set; }

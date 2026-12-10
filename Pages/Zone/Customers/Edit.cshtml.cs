@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MDMS_Project_RazorPages.Models;
 using MDMS_Project_RazorPages.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,8 @@ public class EditModel : AppPageModel
     [BindProperty] public string Id { get; set; } = string.Empty;
     [BindProperty] public string Name { get; set; } = string.Empty;
     [BindProperty] public string Email { get; set; } = string.Empty;
-    [BindProperty] public string? Phone { get; set; }
+    [BindProperty, RegularExpression("^[0-9]{0,10}$", ErrorMessage = "Phone number must contain digits only and be no longer than 10 digits.")]
+    public string? Phone { get; set; }
     [BindProperty] public string? Address { get; set; }
     [BindProperty] public string Status { get; set; } = "Active";
 
@@ -43,6 +45,8 @@ public class EditModel : AppPageModel
     {
         // Bind id from the route so the form-bound Id field does not conflate create and edit requests.
         IsNew = string.IsNullOrEmpty(id);
+        if (!ModelState.IsValid)
+            return Page();
         var zoneId = string.IsNullOrEmpty(ZoneId) ? null : ZoneId;
         if (IsNew)
         {

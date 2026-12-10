@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\SantoshSaw\\OneDrive - Esyasoft Technologies Pvt. Ltd\\Desktop\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj": {}
+    "C:\\dev\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj": {}
   },
   "projects": {
-    "C:\\Users\\SantoshSaw\\OneDrive - Esyasoft Technologies Pvt. Ltd\\Desktop\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj": {
+    "C:\\dev\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\SantoshSaw\\OneDrive - Esyasoft Technologies Pvt. Ltd\\Desktop\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj",
+        "projectUniqueName": "C:\\dev\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj",
         "projectName": "MDMS_Project_RazorPages",
-        "projectPath": "C:\\Users\\SantoshSaw\\OneDrive - Esyasoft Technologies Pvt. Ltd\\Desktop\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj",
+        "projectPath": "C:\\dev\\Group Project\\MDMS_Project_RazorPages\\MDMS_Project_RazorPages.csproj",
         "packagesPath": "C:\\Users\\SantoshSaw\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\SantoshSaw\\OneDrive - Esyasoft Technologies Pvt. Ltd\\Desktop\\Group Project\\MDMS_Project_RazorPages\\obj\\",
+        "outputPath": "C:\\dev\\Group Project\\MDMS_Project_RazorPages\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\SantoshSaw\\AppData\\Roaming\\NuGet\\NuGet.Config"

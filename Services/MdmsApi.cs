@@ -27,6 +27,10 @@ public static class SessionKeys
 /// </summary>
 public class MdmsApi
 {
+    public const string UnauthorizedItemKey = "MdmsApi.Unauthorized";
+    public const string ForbiddenItemKey = "MdmsApi.Forbidden";
+    public const string NotFoundItemKey = "MdmsApi.NotFound";
+
     public static readonly JsonSerializerOptions JsonOpts = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -34,15 +38,15 @@ public class MdmsApi
         DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     };
 
-    private readonly IHttpClientFactory _factory;
+    private readonly HttpClient _client;
     private readonly IHttpContextAccessor _http;
 
     /// <summary>
     /// Initializes a new <see cref="MdmsApi"/> client with the HTTP factory and current HTTP context accessor.
     /// </summary>
-    public MdmsApi(IHttpClientFactory factory, IHttpContextAccessor http)
+    public MdmsApi(HttpClient client, IHttpContextAccessor http)
     {
-        _factory = factory;
+        _client = client;
         _http = http;
     }
 
@@ -57,8 +61,20 @@ public class MdmsApi
     /// </summary>
     public async Task LogoutAsync()
     {
-        await SendAsync<MessageVm>(HttpMethod.Post, "api/Auth/logout", new { }, authenticate: true, storeAuth: false);
-        _http.HttpContext?.Session.Clear();
+        var refresh = _http.HttpContext?.Session.GetString(SessionKeys.RefreshToken);
+        try
+        {
+            await SendAsync<MessageVm>(
+                HttpMethod.Post,
+                "api/Auth/logout",
+                new { refreshToken = refresh ?? string.Empty },
+                authenticate: true,
+                storeAuth: false);
+        }
+        finally
+        {
+            _http.HttpContext?.Session.Clear();
+        }
     }
 
     /// <summary>
@@ -119,7 +135,7 @@ public class MdmsApi
         }
         catch (Exception)
         {
-            return new DownloadedFile { Ok = false, Error = "The MDMS API is not reachable. Start the backend on http://localhost:5178." };
+            return new DownloadedFile { Ok = false, Error = "The MDMS API is not reachable. Start the backend on http://localhost:5181." };
         }
 
         // Retry once if the access token was rejected and a refresh succeeds.
@@ -156,7 +172,7 @@ public class MdmsApi
         }
         catch (Exception)
         {
-            return ApiCall<T>.Fail(0, "The MDMS API is not reachable. Start the backend on http://localhost:5178.");
+            return ApiCall<T>.Fail(0, "The MDMS API is not reachable. Start the backend on http://localhost:5181.");
         }
 
         // Retry authenticated requests once on 401 when the refresh cookie yields a new access token.
@@ -168,6 +184,16 @@ public class MdmsApi
 
         CaptureRefreshCookie(response);
         var status = (int)response.StatusCode;
+
+        if (_http.HttpContext != null)
+        {
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+                _http.HttpContext.Items[UnauthorizedItemKey] = true;
+            else if (response.StatusCode == HttpStatusCode.Forbidden)
+                _http.HttpContext.Items[ForbiddenItemKey] = true;
+            else if (response.StatusCode == HttpStatusCode.NotFound)
+                _http.HttpContext.Items[NotFoundItemKey] = true;
+        }
 
         if (!response.IsSuccessStatusCode)
         {
@@ -203,8 +229,8 @@ public class MdmsApi
     /// </summary>
     private async Task<HttpResponseMessage> SendRawAsync(HttpMethod method, string url, object? body, bool authenticate)
     {
-        var client = _factory.CreateClient("mdms");
         var request = new HttpRequestMessage(method, url.TrimStart('/'));
+        request.Options.Set(SessionBearerTokenHandler.RequireAuthenticationOption, authenticate);
 
         if (body is HttpContent content)
         {
@@ -220,12 +246,6 @@ public class MdmsApi
         {
             await EnsureFreshAccessTokenAsync();
             var session = _http.HttpContext?.Session;
-            var token = session?.GetString(SessionKeys.AccessToken);
-            if (!string.IsNullOrEmpty(token))
-            {
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            }
-
             // Forward the stored refresh token cookie so the API can validate/rotate sessions if needed.
             var refresh = session?.GetString(SessionKeys.RefreshToken);
             if (!string.IsNullOrEmpty(refresh))
@@ -234,7 +254,7 @@ public class MdmsApi
             }
         }
 
-        return await client.SendAsync(request);
+        return await _client.SendAsync(request);
     }
 
     /// <summary>
@@ -267,11 +287,10 @@ public class MdmsApi
             return false;
         }
 
-        var client = _factory.CreateClient("mdms");
         var request = new HttpRequestMessage(HttpMethod.Post, "api/Auth/refresh");
         request.Headers.TryAddWithoutValidation("Cookie", "refreshToken=" + refresh);
         request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
-        var response = await client.SendAsync(request);
+        var response = await _client.SendAsync(request);
         CaptureRefreshCookie(response);
         if (!response.IsSuccessStatusCode)
         {
@@ -355,6 +374,21 @@ public class MdmsApi
                     if (doc.RootElement.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String)
                     {
                         return message.GetString() ?? text;
+                    }
+
+                    if (doc.RootElement.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object)
+                    {
+                        var messages = errors.EnumerateObject().SelectMany(error =>
+                            error.Value.ValueKind == JsonValueKind.Array
+                                ? error.Value.EnumerateArray().Where(message => message.ValueKind == JsonValueKind.String).Select(message => error.Name + ": " + message.GetString())
+                                : Enumerable.Empty<string>());
+                        var summary = string.Join(" ", messages);
+                        if (!string.IsNullOrWhiteSpace(summary)) return summary;
+                    }
+
+                    if (doc.RootElement.TryGetProperty("detail", out var detail) && detail.ValueKind == JsonValueKind.String)
+                    {
+                        return detail.GetString() ?? text;
                     }
 
                     if (doc.RootElement.TryGetProperty("title", out var title) && title.ValueKind == JsonValueKind.String)

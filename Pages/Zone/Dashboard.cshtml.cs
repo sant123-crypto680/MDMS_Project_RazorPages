@@ -6,7 +6,7 @@ namespace MDMS_Project_RazorPages.Pages.Zone;
 /// <summary>
 /// Loads the zone-level dashboard KPIs and consumption trend chart.
 /// </summary>
-[AuthorizeRole("zone_admin", "enterprise")]
+[AuthorizeRole("zone_admin")]
 public class DashboardModel : AppPageModel
 {
     public ZoneDashboardVm? Data { get; set; }

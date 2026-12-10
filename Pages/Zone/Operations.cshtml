@@ -1,0 +1,25 @@
+@page
+@model MDMS_Project_RazorPages.Pages.Zone.OperationsModel
+<div class="page-head">
+    <div>
+        <span class="eyebrow">METER OPERATIONS</span>
+        <h1>Bulk commands</h1>
+        <p>@(Model.Role == "enterprise" ? "Send Ping or latest-reading requests to meters across the organisation." : "Send Ping or latest-reading requests to meters in your assigned zone.")</p>
+    </div>
+</div>
+@if (Model.Error != null) { <div class="banner bad">@Model.Error</div> }
+<div class="bulk-command-layout">
+    <section class="card operation-card" id="commands">
+        <div class="section-kicker">01 / DEVICE CONTROL</div><h2>Send a meter command</h2>
+        <p class="note">Bulk Commands controls device communication only. It does not generate bills or change billing data.</p>
+        <form method="post" asp-page-handler="Command" data-require-checked="meterIds">
+            <fieldset class="command-choice"><legend>Command type</legend><label><input type="radio" name="type" value="Ping" required /> Ping</label><label><input type="radio" name="type" value="LatestReading" required /> Request latest reading</label></fieldset>
+            <div class="meter-select">
+                @if (Model.Meters.Count == 0) { <p class="empty">No active meters available.</p> }
+                @foreach (var meter in Model.Meters) { <label class="meter-option"><input type="checkbox" name="meterIds" value="@meter.Id" /><span><strong>@meter.Id</strong><small>@(meter.OwnerName ?? meter.OwnerId) · @(meter.ZoneName ?? meter.ZoneId)</small></span><span class="badge ok">Active</span></label> }
+            </div>
+            <p class="form-validation" data-required-error hidden>Select at least one meter.</p>
+            <button class="btn" type="submit" disabled="@(Model.Meters.Count == 0)">Queue command</button>
+        </form>
+    </section>
+</div>

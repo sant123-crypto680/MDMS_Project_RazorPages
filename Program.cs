@@ -13,18 +13,28 @@ builder.Services.AddSession(options =>
 });
 builder.Services.AddHttpContextAccessor();
 
-// Register the named "mdms" HttpClient targeting the backend REST API.
-builder.Services.AddHttpClient("mdms", client =>
+// Register a typed API transport and feature clients. The bearer handler reads the session JWT per request.
+builder.Services.AddTransient<MDMS_Project_RazorPages.Services.SessionBearerTokenHandler>();
+builder.Services.AddHttpClient<MDMS_Project_RazorPages.Services.MdmsApi>(client =>
 {
-    var baseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5178";
+    var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+        ?? builder.Configuration["Api:BaseUrl"]
+        ?? "http://localhost:5181";
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(60);
-});
-builder.Services.AddScoped<MDMS_Project_RazorPages.Services.MdmsApi>();
+}).AddHttpMessageHandler<MDMS_Project_RazorPages.Services.SessionBearerTokenHandler>();
+builder.Services.AddScoped<MDMS_Project_RazorPages.Services.MeterCommandApiClient>();
+builder.Services.AddScoped<MDMS_Project_RazorPages.Services.BillingApiClient>();
+builder.Services.AddScoped<MDMS_Project_RazorPages.Services.PaymentApiClient>();
+builder.Services.AddScoped<MDMS_Project_RazorPages.Services.AlertApiClient>();
 
 // Enforce session and role checks globally across all Razor Pages via RequireSessionFilter.
 builder.Services.AddRazorPages()
-    .AddMvcOptions(options => options.Filters.Add(new MDMS_Project_RazorPages.Security.RequireSessionFilter()));
+    .AddMvcOptions(options =>
+    {
+        options.Filters.Add(new MDMS_Project_RazorPages.Security.RequireSessionFilter());
+        options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+    });
 
 var app = builder.Build();
 

@@ -29,18 +29,41 @@
     {
         @foreach (var item in Model.Items)
         {
-            <article style="padding:12px 0;border-bottom:1px solid var(--line)" class="@(item.IsRead ? "" : "unread")">
-                <strong>@item.Title</strong>
-                <span class="badge info">@item.Type</span>
-                <p style="margin:6px 0">@item.Message</p>
-                <p class="note">@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
-                @if (!item.IsRead)
+            var notificationTitle = string.IsNullOrWhiteSpace(item.Title)
+                ? (item.Type switch
                 {
-                    <form method="post" asp-page-handler="Read">
-                        <input type="hidden" name="id" value="@item.Id" />
-                        <button class="btn-ghost" type="submit">Mark read</button>
-                    </form>
-                }
+                    "bill_generated" => "Monthly bill generated",
+                    "payment_due" => "Payment due",
+                    "payment_received" => "Payment received",
+                    "high_consumption" => "High consumption alert",
+                    "maintenance" => "Maintenance notice",
+                    _ => "Account notification"
+                })
+                : item.Title;
+            var notificationMessage = string.IsNullOrWhiteSpace(item.Message)
+                ? "Your account has a new notification."
+                : item.Message;
+            <article class="notification-item @(item.IsRead ? "" : "unread")">
+                <div class="notification-heading">
+                    <div>
+                        <strong>@notificationTitle</strong>
+                        <p>@notificationMessage</p>
+                    </div>
+                    @if (!item.IsRead)
+                    {
+                        <span class="notification-status">Unread</span>
+                    }
+                </div>
+                <div class="notification-footer">
+                    <span class="note">@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                    @if (!item.IsRead)
+                    {
+                        <form method="post" asp-page-handler="Read">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button class="btn-ghost" type="submit">Mark read</button>
+                        </form>
+                    }
+                </div>
             </article>
         }
     }

@@ -1,0 +1,22 @@
+@model string
+@{
+    var pathData = Model switch
+    {
+        "zones" => "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
+        "meters" => "M6 2h12v20H6z M9 6h6 M9 10h6 M9 14h6 M9 18h6",
+        "customers" => "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M20 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
+        "alerts" => "M12 3 2 21h20L12 3z M12 9v5 M12 17h.01",
+        "consumption" => "M3 3v18h18 M7 14l4-4 4 4 6-7",
+        "revenue" => "M12 2v20 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+        "pending" => "M12 8v4l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",
+        "bill" => "M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8",
+        "outstanding" => "M3 6h18v14H3z M3 10h18 M7 15h4 M16 4V2",
+        "average" => "M4 18h16 M6 15a6 6 0 0 1 12 0 M12 9V5 M10 5h4",
+        "peak" => "M3 20l6-8 4 4 8-11 M15 5h6v6",
+        "low" => "M3 4l6 8 4-4 8 11 M15 19h6v-6",
+        _ => "M4 4h16v16H4z"
+    };
+}
+<svg class="stat-icon-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    <path d="@pathData" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

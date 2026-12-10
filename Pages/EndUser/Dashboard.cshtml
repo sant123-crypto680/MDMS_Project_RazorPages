@@ -3,6 +3,13 @@
 <div class="page-head">
     <div>
         <h1>Hello, @(Model.Data?.UserName ?? Model.DisplayName)</h1>
+        @if (Model.Role == "end_user")
+        {
+            <div class="page-actions" style="margin:12px 0">
+                <a class="btn btn-payment" asp-page="/EndUser/Payments">Make a payment</a>
+                <a class="icon-btn" asp-page="/EndUser/Bills/Index">View bills</a>
+            </div>
+        }
         <p>@DateTime.Now.ToString("dddd, dd MMMM yyyy") · @(Model.Data?.ZoneName ?? Model.ZoneName)</p>
     </div>
 </div>
@@ -14,25 +21,29 @@ else if (Model.Data != null)
 {
     var data = Model.Data;
     <div class="grid stats">
-        <article class="card">
-            <p class="stat-label">Meters</p>
+        <article class="card stat-card">
+            <partial name="_StatIcon" model="@("meters")" />
+            <div><p class="stat-label">Meters</p>
             <p class="stat-value">@data.TotalMeters</p>
-            <p class="stat-hint">Primary @data.PrimaryMeter?.Id · @data.PrimaryMeter?.Status</p>
+            <p class="stat-hint">Primary @data.PrimaryMeter?.Id · @data.PrimaryMeter?.Status</p></div>
         </article>
-        <article class="card">
-            <p class="stat-label">This month</p>
+        <article class="card stat-card">
+            <partial name="_StatIcon" model="@("consumption")" />
+            <div><p class="stat-label">This month</p>
             <p class="stat-value">@(data.CurrentMonthBill?.ConsumptionUnits.ToString("N1") ?? "0") kWh</p>
-            <p class="stat-hint">@data.CurrentMonthBill?.BillingMonth</p>
+            <p class="stat-hint">@data.CurrentMonthBill?.BillingMonth</p></div>
         </article>
-        <article class="card">
-            <p class="stat-label">Current bill</p>
+        <article class="card stat-card">
+            <partial name="_StatIcon" model="@("bill")" />
+            <div><p class="stat-label">Current bill</p>
             <p class="stat-value">@Ui.Inr(data.CurrentMonthBill?.Amount ?? 0)</p>
-            <p class="stat-hint">Due @Ui.When(data.CurrentMonthBill?.DueDate) · @data.CurrentMonthBill?.Status</p>
+            <p class="stat-hint">Due @Ui.When(data.CurrentMonthBill?.DueDate) · @data.CurrentMonthBill?.Status</p></div>
         </article>
-        <article class="card">
-            <p class="stat-label">Outstanding</p>
+        <article class="card stat-card">
+            <partial name="_StatIcon" model="@("outstanding")" />
+            <div><p class="stat-label">Outstanding</p>
             <p class="stat-value">@Ui.Inr(data.OutstandingBalance)</p>
-            <p class="stat-hint">Last payment @Ui.Inr(data.LastPayment?.Amount ?? 0) on @Ui.When(data.LastPayment?.PaidOn)</p>
+            <p class="stat-hint">Last payment @Ui.Inr(data.LastPayment?.Amount ?? 0) on @Ui.When(data.LastPayment?.PaidOn)</p></div>
         </article>
     </div>
     <div class="grid cards-2" style="margin-top:14px">
@@ -57,7 +68,7 @@ else if (Model.Data != null)
             {
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>Month</th><th>Amount</th><th>Status</th></tr></thead>
+                        <thead><tr><th>Month</th><th>Amount</th><th>Status</th><th></th></tr></thead>
                         <tbody>
                         @foreach (var bill in data.RecentBills)
                         {
@@ -65,6 +76,16 @@ else if (Model.Data != null)
                                 <td><a asp-page="/EndUser/Bills/Details" asp-route-id="@bill.Id">@bill.BillingMonth</a></td>
                                 <td>@Ui.Inr(bill.Amount)</td>
                                 <td><span class="@Ui.Badge(bill.Status)">@bill.Status</span></td>
+                                <td>
+                                    @if (Model.Role == "end_user" && !string.Equals(bill.Status, "Paid", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <a class="btn-ghost" asp-page="/EndUser/Bills/Details" asp-route-id="@bill.Id">Pay now</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-page="/EndUser/Bills/Details" asp-route-id="@bill.Id">View</a>
+                                    }
+                                </td>
                             </tr>
                         }
                         </tbody>

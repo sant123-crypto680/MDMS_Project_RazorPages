@@ -18,19 +18,19 @@ else
             <form method="post" asp-page-handler="Profile">
                 <div class="field">
                     <label>Email</label>
-                    <input value="@Model.Profile.Email" disabled />
+                    <input asp-for="Email" type="email" autocomplete="email" required />
                 </div>
                 <div class="field">
                     <label asp-for="Name">Name</label>
-                    <input asp-for="Name" required />
+                    <input asp-for="Name" readonly data-managed-field="name" placeholder="Name not provided" />
                 </div>
                 <div class="field">
                     <label asp-for="Phone">Phone</label>
-                    <input asp-for="Phone" />
+                    <input asp-for="Phone" type="tel" maxlength="10" readonly data-managed-field="phone" placeholder="Phone number not provided" />
                 </div>
                 <div class="field">
                     <label asp-for="Address">Address</label>
-                    <textarea asp-for="Address" rows="3"></textarea>
+                    <textarea asp-for="Address" rows="3" readonly data-managed-field="address" placeholder="Address not provided"></textarea>
                 </div>
                 <label class="check"><input asp-for="EmailAlerts" /> Email notifications</label>
                 <label class="check"><input asp-for="SmsAlerts" /> SMS notifications (saved only, not sent)</label>

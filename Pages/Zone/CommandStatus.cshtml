@@ -1,0 +1,32 @@
+@page "{id}"
+@model MDMS_Project_RazorPages.Pages.Zone.CommandStatusModel
+<div class="page-head">
+    <div><span class="eyebrow">METER OPERATIONS</span><h1>Command status</h1><p>Track worker progress for request <span class="request-id">@Model.Id</span>.</p></div>
+    <div class="page-actions"><a class="icon-btn" asp-page="/Zone/Operations" asp-fragment="commands">New command</a></div>
+</div>
+@if (Model.Error != null)
+{
+    <div class="banner bad">@Model.Error</div>
+}
+else if (Model.Summary != null)
+{
+    <section class="card status-tracker" data-command-status data-status-url="@Url.Page("/Zone/CommandStatus", "StatusJson", new { id = Model.Id })" data-complete="@Model.IsComplete.ToString().ToLowerInvariant()">
+        <div class="status-toolbar"><div><p class="section-kicker">@Model.Summary.Type REQUEST</p><h2>Command progress</h2></div><div class="page-actions"><span class="loading-state" data-status-loading hidden>Refreshing status…</span><button class="icon-btn" type="button" data-status-refresh>Refresh now</button></div></div>
+        <div class="command-counts" data-status-counts>
+            @foreach (var count in Model.Summary.StatusCounts)
+            {
+                <div data-count-key="@count.Key"><strong>@count.Value</strong><span>@count.Key</span></div>
+            }
+        </div>
+        <p class="note" data-status-message aria-live="polite">@(Model.IsComplete ? "All commands have finished." : "Checking for worker updates every 3 seconds.")</p>
+        <p class="status-error" data-status-error role="alert" hidden></p>
+        <div class="table-wrap"><table><thead><tr><th>Meter</th><th>Command</th><th>Status</th><th>Attempts</th><th>Result</th></tr></thead>
+            <tbody data-command-rows>
+                @foreach (var command in Model.Commands)
+                {
+                    <tr data-command-id="@command.Id"><td>@command.MeterId</td><td>@command.Type</td><td><span class="@Ui.CommandBadge(command.Status)" data-command-status-badge>@command.Status</span></td><td data-attempt-count>@command.AttemptCount</td><td data-command-result>@(command.Error ?? command.Result ?? "Waiting for worker")</td></tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+}

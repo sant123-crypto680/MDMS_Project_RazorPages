@@ -20,7 +20,7 @@ public class IndexModel : AppPageModel
     public async Task OnGetAsync(string? state, int p = 1)
     {
         State = state;
-        var url = $"api/Bills?userId={Uri.EscapeDataString(UserId)}&page={p}&pageSize=10&sortBy=date_desc";
+        var url = $"api/Bills?page={p}&pageSize=10&sortBy=date_desc";
         if (!string.IsNullOrWhiteSpace(state)) url += "&status=" + Uri.EscapeDataString(state);
         var result = await Api.GetAsync<PagedResult<BillVm>>(url);
         if (!result.Ok || result.Data == null)
